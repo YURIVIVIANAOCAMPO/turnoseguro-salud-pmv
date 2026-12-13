@@ -13,6 +13,7 @@ let store = null;
 let currentUser = null;
 let cleanAuditBackup = null;
 let selectedSpecialty = "";
+let selectedAuditFilter = "";
 let lastReceiptText = "";
 
 async function sha256Hex(text) {
@@ -208,7 +209,7 @@ const els = {
   raceSlotSelect: document.getElementById("race-slot-select"),
   raceResultBox: document.getElementById("race-result-box"),
   chainStatusBox: document.getElementById("chain-status-box"),
-  auditTbody: document.getElementById("audit-tbody"),
+  auditCards: document.getElementById("audit-cards"),
   auditCountPill: document.getElementById("audit-count-pill"),
   calcEsencial: document.getElementById("calc-esencial"),
   calcPro: document.getElementById("calc-pro"),
@@ -525,53 +526,64 @@ function renderSecurityView() {
     for (const sl of avail) {
       const opt = document.createElement("option");
       opt.value = String(sl.id);
-      opt.textContent = `#${sl.id} · ${sl.specialty} (${sl.date} ${sl.start}) — ${sl.room}`;
+      opt.textContent = `#${sl.id} · ${sl.specialty} · ${sl.start} (${sl.room})`;
       els.raceSlotSelect.appendChild(opt);
     }
   }
 
-  els.auditCountPill.textContent = `${store.auditLogs.length} eventos`;
-  els.auditTbody.replaceChildren();
-  const rows = store.auditLogs.slice().reverse().slice(0, 35);
-  const labels = ["ID", "Fecha (UTC)", "Actor", "Acción", "Recurso"];
+  const allLogs = store.auditLogs.slice().reverse();
+  const filtered = selectedAuditFilter
+    ? allLogs.filter((l) => l.outcome === selectedAuditFilter)
+    : allLogs;
+  const rows = filtered.slice(0, 30);
+
+  els.auditCountPill.textContent = `${filtered.length} de ${store.auditLogs.length} eventos`;
+  els.auditCards.replaceChildren();
+
+  if (!rows.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "No hay eventos para este filtro. Dispara una prueba o cambia a «Todos».";
+    els.auditCards.appendChild(empty);
+    return;
+  }
 
   for (const log of rows) {
-    const tr = document.createElement("tr");
-    const cells = [
-      String(log.id),
-      log.timestamp.slice(0, 19).replace("T", " "),
-      log.actor,
-      log.action,
-      log.resource,
-    ];
-    cells.forEach((val, idx) => {
-      const td = document.createElement("td");
-      td.setAttribute("data-label", labels[idx]);
-      td.textContent = val;
-      tr.appendChild(td);
-    });
+    const card = document.createElement("article");
+    card.className = `audit-card ${log.outcome === "DENIED" ? "is-denied" : ""}`;
 
-    const tdOut = document.createElement("td");
-    tdOut.setAttribute("data-label", "Resultado");
+    const head = document.createElement("div");
+    head.className = "audit-card-head";
+
+    const idAct = document.createElement("div");
+    idAct.className = "audit-id-action";
+    const idTag = document.createElement("span");
+    idTag.className = "audit-id";
+    idTag.textContent = `#${log.id}`;
+    const actText = document.createElement("span");
+    actText.textContent = log.action;
+    idAct.append(idTag, actText);
+
     const cls = log.outcome === "SUCCESS" ? "pill-ok" : log.outcome === "DENIED" ? "pill-err" : "pill-warn";
-    tdOut.appendChild(createPill(log.outcome, cls));
-    tr.appendChild(tdOut);
+    const pill = createPill(log.outcome, cls);
+    head.append(idAct, pill);
 
-    const tdPrev = document.createElement("td");
-    tdPrev.setAttribute("data-label", "Prev Hash");
-    const cPrev = document.createElement("code");
-    cPrev.textContent = log.prev_hash.slice(0, 10);
-    tdPrev.appendChild(cPrev);
-    tr.appendChild(tdPrev);
+    const meta = document.createElement("div");
+    meta.className = "audit-meta";
+    const mActor = document.createElement("span");
+    mActor.textContent = `Actor: ${log.actor}`;
+    const mRes = document.createElement("span");
+    mRes.textContent = `Recurso: ${log.resource}`;
+    const mTs = document.createElement("span");
+    mTs.textContent = `UTC: ${log.timestamp.slice(0, 19).replace("T", " ")}`;
+    meta.append(mActor, mRes, mTs);
 
-    const tdHash = document.createElement("td");
-    tdHash.setAttribute("data-label", "Entry Hash");
-    const cHash = document.createElement("code");
-    cHash.textContent = log.entry_hash.slice(0, 12);
-    tdHash.appendChild(cHash);
-    tr.appendChild(tdHash);
+    const hashBar = document.createElement("div");
+    hashBar.className = "audit-hash-bar";
+    hashBar.textContent = `Prev: ${log.prev_hash.slice(0, 10)} → Hash: ${log.entry_hash.slice(0, 16)}`;
 
-    els.auditTbody.appendChild(tr);
+    card.append(head, meta, hashBar);
+    els.auditCards.appendChild(card);
   }
 }
 
@@ -783,6 +795,18 @@ document.querySelectorAll(".nav-tab").forEach((btn) => {
 
 document.querySelectorAll("[data-agenda-pane]").forEach((btn) => {
   btn.addEventListener("click", () => switchAgendaPane(btn.dataset.agendaPane));
+});
+
+document.querySelectorAll("[data-audit-filter]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectedAuditFilter = btn.dataset.auditFilter;
+    document.querySelectorAll("[data-audit-filter]").forEach((b) => {
+      const active = b.dataset.auditFilter === selectedAuditFilter;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    renderSecurityView();
+  });
 });
 
 document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {

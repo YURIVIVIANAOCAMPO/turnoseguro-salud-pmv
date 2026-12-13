@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b3954">
   <title>TurnoSeguro Salud — Demo Interactiva PMV (GitHub Pages)</title>
   <meta name="description" content="PMV Nivel Profesional en Ingeniería de Software: asignación segura de citas médicas en IPS y consultorios con control anti-colisión, privacidad Ley 1581 y auditoría criptográfica SHA-256.">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -285,32 +285,34 @@
     <section id="view-security" role="tabpanel" aria-labelledby="nav-security" class="tab-panel hidden">
       <div class="steps-guide" aria-label="Guía rápida de prueba de seguridad">
         <div class="step-chip"><span>1</span> Dispara 20 reservas simultáneas</div>
-        <div class="step-chip"><span>2</span> Verifica cadena SHA-256 íntegra</div>
-        <div class="step-chip"><span>3</span> Simula alteración maliciosa</div>
-        <div class="step-chip"><span>4</span> Comprueba detección inmediata</div>
+        <div class="step-chip"><span>2</span> Verifica cadena SHA-256</div>
+        <div class="step-chip"><span>3</span> Simula alteración</div>
+        <div class="step-chip"><span>4</span> Comprueba detección</div>
       </div>
 
       <div class="two-col">
         <section class="card" aria-labelledby="race-title">
-          <h2 id="race-title">Simulador de carrera crítica anti-colisión (L2)</h2>
+          <span class="eyebrow">Control ACID · Prueba L2</span>
+          <h2 id="race-title">Simulador de carrera crítica anti-colisión</h2>
           <p class="muted">
-            Simula <strong>20 pacientes intentando reservar al mismo instante la misma franja médica</strong>. El control atómico garantiza <strong>1 confirmación (HTTP 201)</strong>, <strong>19 conflictos (HTTP 409)</strong> y <strong>0 sobreasignaciones</strong>.
+            Simula <strong>20 pacientes reservando al mismo instante la misma franja médica</strong>. Garantiza <strong>1 confirmación (HTTP 201)</strong>, <strong>19 conflictos (HTTP 409)</strong> y <strong>0 sobreasignaciones</strong>.
           </p>
           <div class="form-group">
             <label for="race-slot-select">Franja disponible para la prueba</label>
             <select id="race-slot-select"></select>
           </div>
-          <button id="btn-run-race" type="button" class="btn btn-primary btn-block-mobile">Disparar 20 solicitudes simultáneas</button>
+          <button id="btn-run-race" type="button" class="btn btn-primary btn-block">Disparar 20 solicitudes simultáneas</button>
           <div id="race-result-box" class="result-panel hidden" aria-live="polite"></div>
         </section>
 
         <section class="card" aria-labelledby="integrity-title">
-          <h2 id="integrity-title">Auditoría criptográfica SHA-256 (Web Crypto API)</h2>
+          <span class="eyebrow">Web Crypto API · Prueba TS-09</span>
+          <h2 id="integrity-title">Auditoría criptográfica SHA-256</h2>
           <p class="muted">
-            Cada registro se encadena mediante <code>SHA-256(datos | prev_hash)</code>. Verifica la integridad real en tu navegador o simula un ataque de manipulación directa (<code>TS-09</code>).
+            Cada registro se encadena mediante <code>SHA-256(datos | prev_hash)</code>. Verifica la integridad real en tu navegador o simula una alteración maliciosa directa.
           </p>
-          <div class="btn-group">
-            <button id="btn-verify-chain" type="button" class="btn btn-primary">Verificar cadena SHA-256</button>
+          <div class="security-actions">
+            <button id="btn-verify-chain" type="button" class="btn btn-primary btn-sec-primary">Verificar cadena SHA-256</button>
             <button id="btn-tamper-chain" type="button" class="btn btn-danger">Simular alteración</button>
             <button id="btn-restore-chain" type="button" class="btn btn-secondary">Restaurar íntegra</button>
           </div>
@@ -320,26 +322,20 @@
 
       <section class="card" aria-labelledby="audit-log-title">
         <div class="section-header">
-          <h2 id="audit-log-title">Bitácora de auditoría encadenada en vivo</h2>
+          <div>
+            <h2 id="audit-log-title">Bitácora de auditoría encadenada en vivo</h2>
+            <p class="section-sub">Cada tarjeta muestra su enlace criptográfico <code>prev_hash → entry_hash</code>.</p>
+          </div>
           <span id="audit-count-pill" class="muted-pill">0 eventos</span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table responsive-table">
-            <thead>
-              <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Fecha (UTC)</th>
-                <th scope="col">Actor</th>
-                <th scope="col">Acción</th>
-                <th scope="col">Recurso</th>
-                <th scope="col">Resultado</th>
-                <th scope="col">Prev Hash</th>
-                <th scope="col">Entry Hash</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody"></tbody>
-          </table>
+
+        <div id="audit-filter-chips" class="chip-bar" role="group" aria-label="Filtrar eventos de auditoría">
+          <button type="button" class="chip-btn active" data-audit-filter="" aria-pressed="true">Todos</button>
+          <button type="button" class="chip-btn" data-audit-filter="SUCCESS" aria-pressed="false">Exitosos</button>
+          <button type="button" class="chip-btn" data-audit-filter="DENIED" aria-pressed="false">Denegados / Conflictos</button>
         </div>
+
+        <div id="audit-cards" class="audit-cards-grid" aria-live="polite"></div>
       </section>
     </section>
 
@@ -579,6 +575,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=4" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </body>
 </html>

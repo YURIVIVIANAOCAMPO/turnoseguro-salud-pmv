@@ -60,10 +60,12 @@ code {
 .admin-slot-form > *,
 .evidence-kpi-grid > *,
 .evidence-cards-grid > *,
+.audit-cards-grid > *,
 .card,
 .slot-card,
 .appt-item,
-.ev-card {
+.ev-card,
+.audit-card {
   min-width: 0;
   max-width: 100%;
 }
@@ -424,6 +426,8 @@ code {
 .form-group input[type="time"],
 .form-group select {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 0.55rem 0.75rem;
   border: 1px solid #94a3b8;
@@ -431,6 +435,7 @@ code {
   font-size: 0.94rem;
   background: #ffffff;
   color: var(--text);
+  text-overflow: ellipsis;
 }
 
 .form-group input[type="range"] {
@@ -1011,6 +1016,86 @@ code {
   border: 1px solid var(--border);
   background: var(--surface-soft);
   font-size: 0.89rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ---------- Seguridad: acciones y tarjetas de bitácora SHA-256 ---------- */
+.security-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.btn-sec-primary {
+  grid-column: 1 / -1;
+}
+
+.audit-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.audit-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--teal);
+  border-radius: 10px;
+  padding: 0.85rem 0.95rem;
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.audit-card.is-denied {
+  border-left-color: #9b1c1c;
+}
+
+.audit-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.audit-id-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-weight: 800;
+  color: var(--navy);
+  font-size: 0.86rem;
+}
+
+.audit-id {
+  background: #e2ecf4;
+  color: var(--navy);
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+}
+
+.audit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.audit-hash-bar {
+  background: #edf3f8;
+  border-radius: 7px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.76rem;
+  color: var(--navy);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 
 .result-panel.ok {
@@ -1358,7 +1443,8 @@ code {
   .workspace-grid,
   .two-col,
   .filter-toolbar,
-  .evidence-cards-grid {
+  .evidence-cards-grid,
+  .audit-cards-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1498,9 +1584,22 @@ code {
   .role-cards,
   .form-row,
   .calc-grid,
-  .steps-guide,
   .modal-actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .step-chip {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .security-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .btn-block-mobile {
