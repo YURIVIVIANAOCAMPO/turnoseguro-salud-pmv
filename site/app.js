@@ -190,6 +190,14 @@ const els = {
   workspace: document.getElementById("portal-workspace"),
   adminPanel: document.getElementById("admin-ips-panel"),
   portalKpis: document.getElementById("portal-kpis"),
+  mobTabSlots: document.getElementById("mob-tab-slots"),
+  mobTabAppts: document.getElementById("mob-tab-appts"),
+  mobTabAdmin: document.getElementById("mob-tab-admin"),
+  mobCountSlots: document.getElementById("mob-count-slots"),
+  mobCountAppts: document.getElementById("mob-count-appts"),
+  paneSlots: document.getElementById("pane-slots"),
+  paneAppts: document.getElementById("pane-appts"),
+  slotsResultsMeta: document.getElementById("slots-results-meta"),
   specialtyChips: document.getElementById("specialty-chips"),
   slotSearch: document.getElementById("slot-search"),
   filterStatus: document.getElementById("filter-status"),
@@ -313,19 +321,41 @@ function renderSpecialtyChips() {
   }
 }
 
+function switchAgendaPane(paneName) {
+  const buttons = [
+    ["slots", els.mobTabSlots, els.paneSlots],
+    ["appts", els.mobTabAppts, els.paneAppts],
+    ["admin", els.mobTabAdmin, els.adminPanel],
+  ];
+  for (const [key, btn, pane] of buttons) {
+    const active = key === paneName;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", String(active));
+    pane.classList.toggle("active-pane", active);
+  }
+}
+
 function renderPortalKpis() {
   els.portalKpis.replaceChildren();
   const avail = store.slots.filter((s) => s.status === "AVAILABLE").length;
   const booked = store.slots.filter((s) => s.status === "BOOKED").length;
   const activeAppts = store.appointments.filter((a) => a.status === "CONFIRMED").length;
+  const userActiveAppts = currentUser
+    ? store.appointments.filter(
+        (a) => a.status === "CONFIRMED" && (currentUser.role === "admin" || a.userId === currentUser.id)
+      ).length
+    : 0;
   const denied = store.auditLogs.filter((l) => l.outcome === "DENIED").length;
 
+  els.mobCountSlots.textContent = String(avail);
+  els.mobCountAppts.textContent = String(userActiveAppts);
+
   const cards = [
-    ["Franjas disponibles", avail],
-    ["Franjas asignadas", booked],
-    ["Citas confirmadas", activeAppts],
-    ["Eventos auditados", store.auditLogs.length],
-    ["Conflictos bloqueados", denied],
+    ["Disponibles", avail],
+    ["Asignadas", booked],
+    ["Confirmadas", activeAppts],
+    ["Auditoría", store.auditLogs.length],
+    ["Bloqueados", denied],
   ];
   for (const [label, val] of cards) {
     const c = document.createElement("div");
@@ -354,6 +384,8 @@ function renderSlots() {
     return true;
   });
 
+  els.slotsResultsMeta.textContent = `Mostrando ${filtered.length} ${filtered.length === 1 ? "franja médica" : "franjas médicas"}${selectedSpecialty ? ` en ${selectedSpecialty}` : ""}.`;
+
   els.slotsGrid.replaceChildren();
   if (!filtered.length) {
     const empty = document.createElement("div");
@@ -378,19 +410,19 @@ function renderSlots() {
     );
     top.append(sp, pill);
 
+    const schedule = document.createElement("div");
+    schedule.className = "slot-schedule-pill";
+    schedule.textContent = `${slot.date} · ${slot.start} – ${slot.end}`;
+
     const docEl = document.createElement("div");
     docEl.className = "slot-doctor";
     docEl.textContent = slot.doctor;
 
     const meta = document.createElement("div");
     meta.className = "slot-meta";
-    const mDate = document.createElement("span");
-    mDate.textContent = `Fecha: ${slot.date}`;
-    const mTime = document.createElement("span");
-    mTime.textContent = `Hora: ${slot.start} - ${slot.end}`;
     const mRoom = document.createElement("span");
-    mRoom.textContent = slot.room;
-    meta.append(mDate, mTime, mRoom);
+    mRoom.textContent = `Lugar: ${slot.room}`;
+    meta.append(mRoom);
 
     const footer = document.createElement("div");
     footer.className = "slot-card-footer";
@@ -398,7 +430,7 @@ function renderSlots() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-primary btn-block";
-      btn.textContent = "Reservar cita";
+      btn.textContent = "Reservar este horario";
       btn.addEventListener("click", () => handleBookSlot(slot.id));
       footer.appendChild(btn);
     } else {
@@ -410,7 +442,7 @@ function renderSlots() {
       footer.appendChild(btn);
     }
 
-    card.append(top, docEl, meta, footer);
+    card.append(top, schedule, docEl, meta, footer);
     els.slotsGrid.appendChild(card);
   }
 }
@@ -614,7 +646,10 @@ function enterSession(user) {
   els.sessionBadge.textContent = user.displayName;
   els.sessionBadge.classList.remove("hidden");
   els.btnLogout.classList.remove("hidden");
-  els.adminPanel.classList.toggle("hidden", user.role !== "admin");
+  const isAdmin = user.role === "admin";
+  els.adminPanel.classList.toggle("hidden", !isAdmin);
+  els.mobTabAdmin.classList.toggle("hidden", !isAdmin);
+  switchAgendaPane("slots");
   renderSpecialtyChips();
   renderPortalKpis();
   renderSlots();
@@ -744,6 +779,10 @@ async function loginWithCredentials(username, password) {
 /* ---------- Listeners ---------- */
 document.querySelectorAll(".nav-tab").forEach((btn) => {
   btn.addEventListener("click", () => switchMainTab(btn.dataset.target));
+});
+
+document.querySelectorAll("[data-agenda-pane]").forEach((btn) => {
+  btn.addEventListener("click", () => switchAgendaPane(btn.dataset.agendaPane));
 });
 
 document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {

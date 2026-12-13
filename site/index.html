@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b3954">
   <title>TurnoSeguro Salud — Demo Interactiva PMV (GitHub Pages)</title>
   <meta name="description" content="PMV Nivel Profesional en Ingeniería de Software: asignación segura de citas médicas en IPS y consultorios con control anti-colisión, privacidad Ley 1581 y auditoría criptográfica SHA-256.">
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -166,13 +166,26 @@
       <section id="portal-workspace" class="hidden" aria-label="Gestión de citas médicas">
         <div class="metrics-strip" id="portal-kpis" aria-label="Resumen operativo de agenda médica"></div>
 
+        <!-- Selector rápido móvil/tablet para navegar sin scroll infinito entre Agenda y Mis Citas -->
+        <div class="mobile-agenda-switcher" role="tablist" aria-label="Vistas de la agenda">
+          <button id="mob-tab-slots" type="button" role="tab" aria-selected="true" class="mob-seg-btn active" data-agenda-pane="slots">
+            Agendar cita <span id="mob-count-slots" class="seg-badge">0</span>
+          </button>
+          <button id="mob-tab-appts" type="button" role="tab" aria-selected="false" class="mob-seg-btn" data-agenda-pane="appts">
+            Mis citas <span id="mob-count-appts" class="seg-badge">0</span>
+          </button>
+          <button id="mob-tab-admin" type="button" role="tab" aria-selected="false" class="mob-seg-btn hidden" data-agenda-pane="admin">
+            + Franja IPS
+          </button>
+        </div>
+
         <div class="workspace-grid">
           <!-- Columna 1: Agenda médica en tarjetas modernas + filtros rápidos -->
-          <section class="card" aria-labelledby="slots-title">
+          <section id="pane-slots" class="card agenda-pane active-pane" aria-labelledby="slots-title">
             <div class="section-header">
               <div>
                 <h2 id="slots-title">Agenda médica disponible</h2>
-                <p class="section-sub">Selecciona una especialidad y reserva tu cita en un clic.</p>
+                <p id="slots-results-meta" class="section-sub">Selecciona una especialidad y reserva en un toque.</p>
               </div>
               <span class="tag-secure">Cero colisiones ACID</span>
             </div>
@@ -182,7 +195,7 @@
 
             <div class="filter-toolbar">
               <div class="form-group">
-                <label for="slot-search">Buscar médico, consultorio o especialidad</label>
+                <label for="slot-search">Buscar médico, consultorio o fecha</label>
                 <input id="slot-search" type="search" placeholder="Ej. Odontología, Dra. Laura, Consultorio 101...">
               </div>
               <div class="form-group">
@@ -193,17 +206,21 @@
                   <option value="BOOKED">Asignadas</option>
                 </select>
               </div>
-              <div class="form-group">
-                <label for="booking-note">Nota administrativa opcional (sin diagnósticos)</label>
-                <input id="booking-note" type="text" maxlength="160" placeholder="Ej. Control preventivo / En ayunas">
-              </div>
             </div>
+
+            <details class="optional-note-box">
+              <summary>Agregar nota administrativa opcional (sin diagnósticos)</summary>
+              <div class="form-group optional-note-field">
+                <label for="booking-note">Nota para la recepción de la IPS</label>
+                <input id="booking-note" type="text" maxlength="160" placeholder="Ej. Control preventivo / Asisto en ayunas">
+              </div>
+            </details>
 
             <div id="slots-grid" class="slots-card-grid" aria-live="polite"></div>
           </section>
 
           <!-- Columna 2: Mis citas -->
-          <section class="card sticky-panel" aria-labelledby="appts-title">
+          <section id="pane-appts" class="card sticky-panel agenda-pane" aria-labelledby="appts-title">
             <div class="section-header">
               <div>
                 <h2 id="appts-title">Mis citas médicas</h2>
@@ -215,7 +232,7 @@
         </div>
 
         <!-- Panel exclusivo Administrador IPS -->
-        <section id="admin-ips-panel" class="card admin-card hidden" aria-labelledby="admin-ips-title">
+        <section id="admin-ips-panel" class="card admin-card agenda-pane hidden" aria-labelledby="admin-ips-title">
           <div class="section-header">
             <div>
               <h2 id="admin-ips-title">Panel de Administración IPS (RBAC)</h2>
@@ -555,6 +572,6 @@
     </div>
   </footer>
 
-  <script src="./app.js?v=3" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>

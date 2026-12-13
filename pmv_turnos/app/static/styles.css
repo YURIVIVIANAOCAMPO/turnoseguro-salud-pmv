@@ -447,7 +447,25 @@ body {
 @media (max-width: 920px) {
   .workspace-grid,
   .admin-grid,
-  .filter-bar {
-    grid-template-columns: 1fr;
+  .filter-bar,
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-grid > *,
+  .admin-grid > *,
+  .card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.5rem 0.45rem;
+    font-size: 0.84rem;
   }
 }
