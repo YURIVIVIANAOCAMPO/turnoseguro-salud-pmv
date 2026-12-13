@@ -1,0 +1,68 @@
+﻿commit 8807e68d6bbd5851b204a5f96acc006473d12980 (HEAD -> master)
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:09:16 2026 -0500
+
+    chore(evidencias): exportar historial de control de versiones Git
+
+ evidencias/historial_git.txt | Bin 0 -> 6564 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit d48e4876e24c36b03b81bad7dc414ecf7251a083
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:09:16 2026 -0500
+
+    docs(entrega): redactar documento final, anexos A-D en Markdown y generar documento Word (.docx) con graficos reales
+
+ README.md                                          |  70 +++
+ docs/Anexo_A_Ficha_Inicio_y_Hipotesis.md           |  59 ++
+ docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md       | 115 ++++
+ .../Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md |  78 +++
+ docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md      |  46 ++
+ docs/Documento_Final_PMV_Profesional.md            | 295 +++++++++
+ docs/scripts/generar_docx.py                       | 683 +++++++++++++++++++++
+ ...ocumento_Final_PMV_TurnoSeguro_Profesional.docx | Bin 0 -> 129582 bytes
+ evidencias/graficos/grafico_cobertura_modulos.png  | Bin 0 -> 48368 bytes
+ evidencias/graficos/grafico_latencias_carga.png    | Bin 0 -> 38482 bytes
+ 10 files changed, 1346 insertions(+)
+
+commit 756306e0adfaa9765a28c70f4515af405d2e55aa
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:04:12 2026 -0500
+
+    test(pmv): agregar suite funcional, seguridad OWASP, accesibilidad, cobertura multihilo (INC-001) y pruebas de carga L1/L2
+
+ evidencias/registro_incidencias.md                 |  20 ++
+ evidencias/reporte_cobertura.json                  |  51 ++++
+ evidencias/reporte_pruebas_carga.json              | 118 ++++++++
+ evidencias/reporte_pruebas_carga.txt               |  17 ++
+ .../reporte_pruebas_funcionales_seguridad.json     | 143 ++++++++++
+ .../reporte_pruebas_funcionales_seguridad.txt      |  39 +++
+ pmv_turnos/tests/__init__.py                       |   1 +
+ pmv_turnos/tests/load_test.py                      | 315 +++++++++++++++++++++
+ pmv_turnos/tests/run_all_tests.py                  | 203 +++++++++++++
+ pmv_turnos/tests/test_accessibility.py             |  88 ++++++
+ pmv_turnos/tests/test_functional.py                | 204 +++++++++++++
+ pmv_turnos/tests/test_security_audit.py            | 256 +++++++++++++++++
+ 12 files changed, 1455 insertions(+)
+
+commit fa1de0d40757c8eed961835fe69985e915ed6512
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:00:22 2026 -0500
+
+    feat(pmv): implementar modulo TurnoSeguro v1.0 con auth scrypt, reservas atomicas, auditoria SHA-256 e interfaz WCAG 2.1 AA
+
+ .gitignore                       |  11 +
+ LICENSE                          |  21 ++
+ pmv_turnos/app/__init__.py       |   3 +
+ pmv_turnos/app/audit.py          | 182 +++++++++++
+ pmv_turnos/app/config.py         |  51 +++
+ pmv_turnos/app/database.py       | 171 ++++++++++
+ pmv_turnos/app/main.py           | 308 ++++++++++++++++++
+ pmv_turnos/app/security.py       | 211 +++++++++++++
+ pmv_turnos/app/services.py       | 667 +++++++++++++++++++++++++++++++++++++++
+ pmv_turnos/app/static/app.js     | 407 ++++++++++++++++++++++++
+ pmv_turnos/app/static/index.html | 238 ++++++++++++++
+ pmv_turnos/app/static/styles.css | 453 ++++++++++++++++++++++++++
+ pmv_turnos/requirements.txt      |   6 +
+ pmv_turnos/run.py                |  30 ++
+ 14 files changed, 2759 insertions(+)
