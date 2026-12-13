@@ -44,6 +44,11 @@ body {
   max-width: 100%;
 }
 
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* Previene desbordamiento horizontal clásico de elementos CSS Grid / Flex */
 .workspace-grid > *,
 .two-col > *,
@@ -53,9 +58,12 @@ body {
 .pricing-grid > *,
 .pillars-grid > *,
 .admin-slot-form > *,
+.evidence-kpi-grid > *,
+.evidence-cards-grid > *,
 .card,
 .slot-card,
-.appt-item {
+.appt-item,
+.ev-card {
   min-width: 0;
   max-width: 100%;
 }
@@ -1138,6 +1146,73 @@ body {
   gap: 0.7rem;
 }
 
+/* ---------- Evidencias Técnicas (100% Responsive en móvil, tablet y escritorio) ---------- */
+.evidence-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.35rem;
+}
+
+.evidence-kpi-grid .metric-value {
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+  overflow-wrap: anywhere;
+}
+
+.ev-subhead {
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  color: var(--navy);
+}
+
+.evidence-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.ev-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid #135d2b;
+  border-radius: 10px;
+  padding: 0.95rem 1.05rem;
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ev-card-pending {
+  border-left-color: #b84a00;
+}
+
+.ev-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ev-card-head h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.ev-meta {
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.ev-result {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Modal de comprobante ---------- */
 .modal-backdrop {
   position: fixed;
@@ -1282,8 +1357,13 @@ body {
   .auth-layout,
   .workspace-grid,
   .two-col,
-  .filter-toolbar {
+  .filter-toolbar,
+  .evidence-cards-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evidence-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .sticky-panel {
@@ -1354,8 +1434,18 @@ body {
   .slots-card-grid,
   .pricing-grid,
   .pillars-grid,
-  .admin-slot-form {
+  .admin-slot-form,
+  .evidence-cards-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .evidence-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .evidence-kpi-grid .metric-card {
+    padding: 0.65rem 0.75rem;
   }
 
   /* Barra de navegación tipo App fija abajo en móvil */
@@ -1448,20 +1538,24 @@ body {
 
   .responsive-table td {
     border: none;
-    padding: 0.28rem 0;
+    padding: 0.32rem 0;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 0.75rem;
-    text-align: right;
+    gap: 0.12rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .responsive-table td::before {
     content: attr(data-label);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--teal-dark);
     text-align: left;
-    flex-shrink: 0;
   }
 
   .toast-container {

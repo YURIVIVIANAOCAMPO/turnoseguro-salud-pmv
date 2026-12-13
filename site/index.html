@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b3954">
   <title>TurnoSeguro Salud — Demo Interactiva PMV (GitHub Pages)</title>
   <meta name="description" content="PMV Nivel Profesional en Ingeniería de Software: asignación segura de citas médicas en IPS y consultorios con control anti-colisión, privacidad Ley 1581 y auditoría criptográfica SHA-256.">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
@@ -477,69 +477,76 @@
     <!-- ================================================================ -->
     <section id="view-evidence" role="tabpanel" aria-labelledby="nav-evidence" class="tab-panel hidden">
       <section class="card" aria-labelledby="ev-title">
+        <span class="eyebrow">Evidencias reales · 13 de diciembre de 2026 (UTC)</span>
         <h2 id="ev-title">Resultados técnicos reales verificados en el backend PMV</h2>
         <p class="muted">
-          Mediciones obtenidas el 13 de diciembre de 2026 (UTC) ejecutando la suite real en <code>pmv_turnos/tests/</code> sobre servidor Uvicorn en vivo. La evaluación con usuarios humanos (Fase B) se mantiene declarada como pendiente de campo.
+          Mediciones obtenidas ejecutando la suite real en <code>pmv_turnos/tests/</code> sobre servidor Uvicorn en vivo. La evaluación con usuarios humanos (Fase B) se declara abierta y pendiente de ejecución en campo sin datos inventados.
         </p>
 
-        <div class="metrics-strip">
+        <div class="evidence-kpi-grid" aria-label="Indicadores clave verificados">
           <div class="metric-card"><div class="metric-label">Pruebas aprobadas</div><div class="metric-value">22 / 22 (100%)</div></div>
-          <div class="metric-card"><div class="metric-label">Cobertura real (app/)</div><div class="metric-value">90,25%</div></div>
-          <div class="metric-card"><div class="metric-label">Throughput L1</div><div class="metric-value">158,6 req/s</div></div>
+          <div class="metric-card"><div class="metric-label">Cobertura real (app/)</div><div class="metric-value">90,25 %</div></div>
+          <div class="metric-card"><div class="metric-label">Rendimiento L1</div><div class="metric-value">158,6 req/s</div></div>
           <div class="metric-card"><div class="metric-label">Latencia p95 (L1)</div><div class="metric-value">264,55 ms</div></div>
           <div class="metric-card"><div class="metric-label">Sobreasignaciones L2</div><div class="metric-value">0 / 100</div></div>
           <div class="metric-card"><div class="metric-label">Cadena SHA-256</div><div class="metric-value">206 / 206 OK</div></div>
         </div>
 
-        <div class="table-wrap">
-          <table class="data-table responsive-table">
-            <thead>
-              <tr>
-                <th scope="col">Dimensión verificada</th>
-                <th scope="col">Meta definida</th>
-                <th scope="col">Resultado real medido</th>
-                <th scope="col">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-label="Dimensión"><strong>Pruebas funcionales (TF-01..TF-08)</strong></td>
-                <td data-label="Meta">100 % aprobadas</td>
-                <td data-label="Resultado">8/8 aprobadas (registro, consentimiento, reserva atómica, cancelación, métricas)</td>
-                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
-              </tr>
-              <tr>
-                <td data-label="Dimensión"><strong>Seguridad OWASP y auditoría (TS-01..TS-11)</strong></td>
-                <td data-label="Meta">100 % aprobadas</td>
-                <td data-label="Resultado">11/11 aprobadas (scrypt, bloqueo 423, RBAC, anti-IDOR, anti-CSRF, SQLi, rate limit, detección SHA-256)</td>
-                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
-              </tr>
-              <tr>
-                <td data-label="Dimensión"><strong>Accesibilidad WCAG 2.1 AA / CSP (TA-01..TA-03)</strong></td>
-                <td data-label="Meta">100 % aprobadas</td>
-                <td data-label="Resultado">3/3 aprobadas (landmarks, labels, aria-live, 0 scripts inline, 0 DOM-XSS)</td>
-                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
-              </tr>
-              <tr>
-                <td data-label="Dimensión"><strong>Carga mixta L1 (25 usuarios, 250 req)</strong></td>
-                <td data-label="Meta">p95 &lt; 500 ms · 0 % 5xx</td>
-                <td data-label="Resultado">158,6 req/s · p50 = 136,12 ms · p95 = 264,55 ms · p99 = 302,15 ms · 0 errores 5xx</td>
-                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
-              </tr>
-              <tr>
-                <td data-label="Dimensión"><strong>Carrera crítica L2 (5 rondas × 20 competidores)</strong></td>
-                <td data-label="Meta">5 confirmadas · 0 colisiones</td>
-                <td data-label="Resultado">5 HTTP 201 · 95 HTTP 409 · 0 errores · 0 sobreasignaciones · p95 = 226,33 ms</td>
-                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
-              </tr>
-              <tr>
-                <td data-label="Dimensión"><strong>Piloto humano Fase B (SUS y éxito sin apoyo)</strong></td>
-                <td data-label="Meta">≥ 85 % éxito · SUS ≥ 75</td>
-                <td data-label="Resultado">Protocolo y consentimiento listos en <code>Anexo C</code> (pendiente de ejecución en campo)</td>
-                <td data-label="Estado"><span class="pill pill-warn">Pendiente campo</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <h3 class="ev-subhead">Detalle por dimensión evaluada</h3>
+        <div class="evidence-cards-grid">
+          <article class="ev-card">
+            <div class="ev-card-head">
+              <h4>Pruebas funcionales (TF-01..TF-08)</h4>
+              <span class="pill pill-ok">Cumplido</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> 100 % aprobadas</div>
+            <p class="ev-result">8/8 aprobadas: registro, autorización Ley 1581, reserva atómica, cancelación con liberación y métricas.</p>
+          </article>
+
+          <article class="ev-card">
+            <div class="ev-card-head">
+              <h4>Seguridad OWASP y auditoría (TS-01..TS-11)</h4>
+              <span class="pill pill-ok">Cumplido</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> 100 % aprobadas</div>
+            <p class="ev-result">11/11 aprobadas: hash <code>scrypt</code>, bloqueo 423, RBAC, anti-IDOR, anti-CSRF, SQLi, límite de tasa y detección de alteración SHA-256.</p>
+          </article>
+
+          <article class="ev-card">
+            <div class="ev-card-head">
+              <h4>Accesibilidad WCAG 2.1 AA / CSP (TA-01..TA-03)</h4>
+              <span class="pill pill-ok">Cumplido</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> 100 % aprobadas</div>
+            <p class="ev-result">3/3 aprobadas: landmarks semánticos, etiquetas completas, regiones <code>aria-live</code>, 0 scripts inline y 0 DOM-XSS.</p>
+          </article>
+
+          <article class="ev-card">
+            <div class="ev-card-head">
+              <h4>Carga mixta L1 (25 usuarios, 250 req)</h4>
+              <span class="pill pill-ok">Cumplido</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> p95 &lt; 500 ms · 0 % errores 5xx</div>
+            <p class="ev-result">158,6 req/s · p50 = 136,12 ms · <strong>p95 = 264,55 ms</strong> · p99 = 302,15 ms · 0 errores 5xx.</p>
+          </article>
+
+          <article class="ev-card">
+            <div class="ev-card-head">
+              <h4>Carrera crítica L2 (5 rondas × 20 usuarios)</h4>
+              <span class="pill pill-ok">Cumplido</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> 5 confirmadas · 0 colisiones</div>
+            <p class="ev-result">5 HTTP 201 · 95 conflictos controlados HTTP 409 · 0 errores · <strong>0 sobreasignaciones</strong> · p95 = 226,33 ms.</p>
+          </article>
+
+          <article class="ev-card ev-card-pending">
+            <div class="ev-card-head">
+              <h4>Piloto humano Fase B (SUS y éxito sin apoyo)</h4>
+              <span class="pill pill-warn">Pendiente campo</span>
+            </div>
+            <div class="ev-meta"><strong>Meta:</strong> ≥ 85 % éxito · SUS ≥ 75</div>
+            <p class="ev-result">Protocolo, guion de tareas y formato de consentimiento listos en <code>Anexo C</code> para ejecutar con pacientes reales.</p>
+          </article>
         </div>
       </section>
     </section>
