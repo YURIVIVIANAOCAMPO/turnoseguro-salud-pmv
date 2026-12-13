@@ -26,9 +26,11 @@ proyectofinal/
 │   ├── Anexo_B_Arquitectura_y_Manual_de_Uso.md
 │   ├── Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md
 │   ├── Anexo_D_Bitacora_Decisiones_y_Backlog.md
-│   └── scripts/generar_docx.py                          # Generador reproducible del Word (.docx)
+│   ├── Anexo_E_Idea_de_Negocio_y_Viabilidad.md
+│   └── scripts/generar_docx.py                          # Generador reproducible de los documentos Word (.docx)
 └── entrega/
-    └── Documento_Final_PMV_TurnoSeguro_Profesional.docx # Documento Word listo para entrega académica
+    ├── Documento_Final_PMV_TurnoSeguro_Profesional.docx # Documento final integrado listo para entrega académica
+    └── Plan_de_Negocio_y_Avances_TurnoSeguro.docx       # Documento ejecutivo de Idea de Negocio y Plan de Avances (90 días)
 ```
 
 ## Cómo ejecutar el PMV localmente

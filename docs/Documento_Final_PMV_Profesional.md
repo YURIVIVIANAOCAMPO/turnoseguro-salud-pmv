@@ -251,7 +251,19 @@ Durante la ejecución técnica se documentaron 4 incidencias verificables en [ev
 | 5 | `BL-05` | Migración a PostgreSQL + Redis para escalamiento horizontal multi-worker | v2.0 | 5 | 4 | **1,25** |
 | 6 | `BL-06` | Observabilidad (OpenTelemetry/Prometheus) y anclaje externo inmutable (*WORM*) de auditoría | v2.0 | 4 | 4 | **1,00** |
 
-*(El registro completo de ADRs y hoja de ruta se encuentra en el [Anexo D](Anexo_D_Bitacora_Decisiones_y_Backlog.md)).*
+*(El registro completo de ADRs y hoja de ruta técnica se encuentra en el [Anexo D](Anexo_D_Bitacora_Decisiones_y_Backlog.md)).*
+
+### 7.4 Desarrollo de la idea de negocio, modelo SaaS y plan de avances (90 días)
+Para proyectar la sostenibilidad económica y organizacional exigida en el nivel Profesional, la solución técnica **TurnoSeguro** se estructura como una oferta **SaaS B2B** orientada inicialmente a dependencias universitarias, oficinas de atención local, IPS pequeñas y firmas de servicios profesionales que requieren asignación cero colisiones, cumplimiento de protección de datos (Ley 1581 de 2012) y auditoría verificable SHA-256 sin el costo de suites *enterprise*.
+
+- **Estructura comercial propuesta (Proyección SaaS):** Plan Piloto/Académico (**\$0**, hasta 200 turnos/mes), Plan Estándar PYME (**\$49 USD/mes** por sede, hasta 3.000 turnos/mes y auditoría 90 días) y Plan Institucional Pro (**\$149 USD/mes**, hasta 5 sedes, retención 365 días, anclaje externo y soporte prioritario en v2.0).
+- **Economía unitaria y punto de equilibrio (*Proyección sujeta a validación comercial*):** Con un ARPU ponderado proyectado de **\$74 USD/mes**, margen bruto estimado del **85 %** (\$63 USD/cliente-mes) y costos operativos mensuales acotados de **\$750 USD/mes** en fase comercial, el punto de equilibrio operativo se sitúa en **12 clientes pagos activos** (alcanzable proyectadamente en el **Mes 9** en el escenario Base con 18 clientes al cierre del Año 1 y MRR estimado de \$1.282 USD).
+- **Estrategia de avances a 90 días (Producto + Negocio):**
+  1. **Mes 1 (Días 1–30):** Ejecutar Fase B de usabilidad (8–12 usuarios, SUS), realizar 10 entrevistas B2B con decisores usando el guion del Anexo E y empaquetar despliegue HTTPS (`BL-04`).
+  2. **Mes 2 (Días 31–60):** Operar 2–3 pilotos gratuitos de 30 días con versión `v1.1` (exportación/retención de auditoría y notificaciones *opt-in*) midiendo ahorro administrativo, incidencias y NPS.
+  3. **Mes 3 (Días 61–90):** Condicionar la inversión en escalamiento `v2.0` (PostgreSQL + Redis + multi-tenancy) al logro de conversión piloto -> suscripción o carta de intención ≥ **50 %**.
+
+*(El desarrollo integral —Business Model Canvas, análisis competitivo, escenarios financieros, guion de entrevistas B2B y marco legal— se presenta en el [Anexo E — Idea de Negocio y Viabilidad](Anexo_E_Idea_de_Negocio_y_Viabilidad.md)).*
 
 ---
 
@@ -277,7 +289,7 @@ Durante la ejecución técnica se documentaron 4 incidencias verificables en [ev
 3. **Distinción rigurosa entre demostración, hipótesis y proyección:**
    - **Demostrado empíricamente:** Funcionamiento de la API/UI, 22/22 pruebas aprobadas, 90,25 % de cobertura real, rendimiento L1 (158,6 req/s, p95 = 264,55 ms), 0 sobreasignaciones en L2 y 100 % integridad/detección SHA-256.
    - **Hipótesis pendiente de validación humana:** Tasa de éxito sin apoyo y satisfacción SUS con usuarios reales en campo (Fase B).
-   - **Proyección estratégica:** Estimación de comportamiento tras migrar a PostgreSQL + Redis (`v2.0`) y beneficios de notificaciones recordatorias (`BL-03`).
+   - **Proyección estratégica y financiera:** Estimación de comportamiento tras migrar a PostgreSQL + Redis (`v2.0`), beneficios de notificaciones recordatorias (`BL-03`) y escenarios financieros SaaS a 12 meses, punto de equilibrio (12 clientes) y LTV/CAC del [Anexo E](Anexo_E_Idea_de_Negocio_y_Viabilidad.md).
 4. **Declaración de transparencia sobre uso asistido de IA:** En cumplimiento de la sección 9 del manual, se declara que se utilizaron herramientas de asistencia basadas en Inteligencia Artificial como apoyo en el diseño estructurado, generación de código base, automatización de pruebas y maquetación documental. Todo código fue ejecutado, depurado (incluyendo la corrección real de `INC-001`), validado mediante pruebas reproducibles en entorno local y revisado críticamente sin inventar fuentes bibliográficas ni fabricar resultados de sesiones con usuarios.
 
 ---
@@ -285,11 +297,14 @@ Durante la ejecución técnica se documentaron 4 incidencias verificables en [ev
 ## 10. Referencias bibliográficas (Normas APA 7.ª edición)
 
 - Bass, L., Clements, P., & Kazman, R. (2021). *Software architecture in practice* (4th ed.). Addison-Wesley Professional.
+- Blank, S., & Dorf, B. (2012). *The startup owner's manual: The step-by-step guide for building a great company*. K&S Ranch.
 - Congreso de la República de Colombia. (2012). *Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales*. Diario Oficial No. 48.587.
 - Grassi, P. A., Fenton, J. L., Newton, E. M., Perlner, R. A., Regenscheid, A. R., Burr, W. E., Richer, J. P., Lefkovitz, N. B., Danker, J. M., Choong, Y.-Y., Greene, K. K., & Theofanos, M. F. (2017). *Digital identity guidelines: Authentication and lifecycle management* (NIST Special Publication 800-63B). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-63b
 - International Organization for Standardization. (2023). *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model* (ISO/IEC 25010:2023).
+- Osterwalder, A., & Pigneur, Y. (2010). *Business model generation: A handbook for visionaries, game changers, and challengers*. John Wiley & Sons.
 - OWASP Foundation. (2021). *OWASP Top 10:2021 — The ten most critical web application security risks*. https://owasp.org/Top10/
 - OWASP Foundation. (2021). *OWASP Application Security Verification Standard (ASVS) 4.0.3*. https://owasp.org/www-project-application-security-verification-standard/
+- Presidencia de la República de Colombia. (2013). *Decreto 1377 de 2013, por el cual se reglamenta parcialmente la Ley 1581 de 2012*. Diario Oficial No. 48.834.
 - Ries, E. (2011). *The lean startup: How today's entrepreneurs use continuous innovation to create radically successful businesses*. Crown Business.
 - Sommerville, I. (2016). *Software engineering* (10th ed.). Pearson Education.
 - World Wide Web Consortium (W3C). (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*. https://www.w3.org/TR/WCAG21/

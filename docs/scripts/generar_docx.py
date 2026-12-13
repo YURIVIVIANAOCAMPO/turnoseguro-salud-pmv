@@ -166,6 +166,97 @@ def generate_coverage_chart(cov_data: dict, out_path: Path) -> None:
     img.save(out_path)
 
 
+def generate_business_projection_chart(out_path: Path) -> None:
+    """Genera gráfico de proyección MRR (Escenarios Conservador/Base/Optimista) vs. OPEX a 12 meses."""
+    W, H = 1200, 620
+    img = Image.new("RGB", (W, H), "#FFFFFF")
+    draw = ImageDraw.Draw(img)
+
+    f_title = load_font(25, bold=True)
+    f_sub = load_font(16)
+    f_lbl = load_font(15, bold=True)
+    f_val = load_font(14, bold=True)
+    f_axis = load_font(15)
+
+    draw.text((60, 24), "Proyección SaaS a 12 meses: Ingreso Mensual Recurrente (MRR) vs. OPEX", fill="#0F2C59", font=f_title)
+    draw.text((60, 58), "PROYECCIÓN SUJETA A VALIDACIÓN COMERCIAL (USD/mes · ARPU ponderado $74 · Punto de equilibrio fase comercial: 12 clientes / Mes 9 escenario Base)", fill="#4A5568", font=f_sub)
+
+    months = [f"M{m}" for m in range(1, 13)]
+    # Series mensuales exactas (USD) cuya suma coincide exactamente con la tabla del Anexo E
+    mrr_cons = [0, 49, 98, 147, 196, 245, 343, 392, 490, 540, 640, 690]
+    mrr_base = [49, 147, 245, 343, 441, 539, 637, 735, 888, 1036, 1184, 1282]
+    mrr_opt = [98, 196, 343, 490, 686, 888, 1134, 1380, 1578, 1776, 1974, 2172]
+    opex = [350, 350, 350, 350, 750, 750, 750, 750, 750, 750, 750, 750]
+
+    left, top, right, bottom = 95, 115, 1130, 505
+    max_y = 2400.0
+    chart_w = right - left
+    chart_h = bottom - top
+
+    for val in [0, 400, 800, 1200, 1600, 2000, 2400]:
+        y = int(bottom - (val / max_y) * chart_h)
+        draw.line([(left, y), (right, y)], fill="#E2E8F0", width=1)
+        draw.text((25, y - 10), f"${val}", fill="#4A5568", font=f_axis)
+
+    def pts(series):
+        out = []
+        for idx, val in enumerate(series):
+            x = int(left + (idx / 11.0) * chart_w)
+            y = int(bottom - (val / max_y) * chart_h)
+            out.append((x, y))
+        return out
+
+    # Etiquetas eje X
+    for idx, m_lbl in enumerate(months):
+        x = int(left + (idx / 11.0) * chart_w)
+        draw.line([(x, bottom), (x, bottom + 6)], fill="#94A3B8", width=1)
+        draw.text((x - 12, bottom + 12), m_lbl, fill="#1A202C", font=f_lbl)
+
+    p_opex = pts(opex)
+    p_cons = pts(mrr_cons)
+    p_base = pts(mrr_base)
+    p_opt = pts(mrr_opt)
+
+    # Dibujar líneas y nodos
+    for series_pts, color, width in [
+        (p_opex, "#B84A00", 4),
+        (p_cons, "#64748B", 3),
+        (p_base, "#0F2C59", 5),
+        (p_opt, "#135D2B", 4),
+    ]:
+        draw.line(series_pts, fill=color, width=width)
+        for (px, py) in series_pts:
+            r = 5 if width >= 4 else 4
+            draw.ellipse([px - r, py - r, px + r, py + r], fill=color, outline="#FFFFFF")
+
+    # Destacar cruce de equilibrio en M9 (Escenario Base)
+    bx, by = p_base[8]
+    draw.ellipse([bx - 9, by - 9, bx + 9, by + 9], outline="#B84A00", width=3)
+    draw.text((bx - 105, by - 36), "Equilibrio Base (M9: $888)", fill="#0F2C59", font=f_val)
+
+    # Etiquetas finales en M12 y etiqueta OPEX libre de solapamiento
+    draw.text((p_opt[-1][0] - 58, p_opt[-1][1] - 26), "$2.172", fill="#135D2B", font=f_val)
+    draw.text((p_base[-1][0] - 58, p_base[-1][1] - 26), "$1.282", fill="#0F2C59", font=f_val)
+    draw.text((p_cons[-1][0] - 48, p_cons[-1][1] + 10), "$690", fill="#64748B", font=f_val)
+    draw.text((p_opex[9][0] - 35, p_opex[9][1] + 10), "OPEX $750/mes", fill="#B84A00", font=f_val)
+
+    # Leyenda inferior
+    legend = [
+        ("#135D2B", "MRR Optimista (28 clientes M12)"),
+        ("#0F2C59", "MRR Base (18 clientes M12)"),
+        ("#64748B", "MRR Conservador (10 clientes M12)"),
+        ("#B84A00", "OPEX mensual estimado"),
+    ]
+    lx = 95
+    for color, text in legend:
+        draw.rectangle([lx, 560, lx + 20, 578], fill=color)
+        draw.text((lx + 28, 559), text, fill="#1A202C", font=f_axis)
+        lx += 275
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path)
+
+
 def set_cell_shading(cell, fill_hex: str) -> None:
     shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
     cell._tc.get_or_add_tcPr().append(shading)
@@ -355,8 +446,10 @@ def build_docx() -> Path:
 
     lat_img = GRAFICOS_DIR / "grafico_latencias_carga.png"
     cov_img = GRAFICOS_DIR / "grafico_cobertura_modulos.png"
+    biz_img = GRAFICOS_DIR / "grafico_proyeccion_negocio.png"
     generate_latency_chart(load_data, lat_img)
     generate_coverage_chart(cov_data, cov_img)
+    generate_business_projection_chart(biz_img)
 
     doc = Document()
     for sec in doc.sections:
@@ -611,6 +704,32 @@ def build_docx() -> Path:
         col_widths_cm=[1.1, 1.5, 8.6, 1.4, 1.3, 1.2, 1.5],
     )
 
+    add_heading_2(doc, "7.2 Desarrollo de la idea de negocio SaaS y avances a 90 días (Proyección)")
+    add_body(
+        doc,
+        "Como proyección de sostenibilidad organizacional del nivel Profesional, TurnoSeguro se plantea como un servicio SaaS B2B dirigido inicialmente a dependencias universitarias, oficinas de trámites locales, IPS pequeñas y firmas de servicios (beachhead market). Su diferenciador central combina control atómico cero colisiones, cumplimiento de protección de datos (Ley 1581 de 2012), accesibilidad WCAG 2.1 AA y auditoría criptográfica SHA-256 desde el plan base.",
+    )
+    add_styled_table(
+        doc,
+        ["Plan SaaS propuesto", "Precio/mes", "Capacidad y alcance", "Segmento objetivo"],
+        [
+            ["Piloto / Académico", "$0 USD", "1 sede · hasta 200 turnos/mes · auditoría 30 días", "Validación inicial y pilotos de 30 días"],
+            ["Estándar PYME", "$49 USD (~$196k COP)", "1 sede · hasta 3.000 turnos/mes · 5 operadores · auditoría 90 d + exportación", "Oficinas universitarias, consultorios, notarías y PYMEs"],
+            ["Institucional Pro", "$149 USD (~$596k COP)", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)", "Instituciones multicampus, IPS medianas y entidades locales"],
+        ],
+        col_widths_cm=[3.2, 3.2, 6.2, 4.0],
+    )
+    p_img3 = doc.add_paragraph()
+    p_img3.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_img3.add_run().add_picture(str(biz_img), width=Inches(6.2))
+    p_cap3 = doc.add_paragraph("Figura 3. Proyección financiera SaaS a 12 meses (MRR vs. OPEX, equilibrio operativo en 12 clientes / Mes 9 escenario Base). Nota: estimación proyectada sujeta a validación comercial en v1.1 (Anexo E).")
+    p_cap3.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_cap3.runs[0].font.size = Pt(8.8)
+    p_cap3.runs[0].italic = True
+    p_cap3.runs[0].font.color.rgb = MUTED
+
+    add_bullet(doc, "Avances inmediatos (90 días): ", "Mes 1: piloto UX Fase B (8–12 usuarios) + 10 entrevistas B2B + despliegue HTTPS; Mes 2: 2–3 pilotos reales de 30 días (v1.1 con exportación y notificaciones opt-in); Mes 3: decisión Go/No-Go comercial hacia v2.0 (PostgreSQL + Redis) condicionada a conversión ≥ 50% (ver detalle completo en Anexo E y Plan_de_Negocio_y_Avances_TurnoSeguro.docx).")
+
     # --- 8. VERIFICACIÓN, FICHA Y ÉTICA ---
     add_heading_1(doc, "8. Verificación antes de presentar y consideraciones éticas")
     add_styled_table(
@@ -636,11 +755,14 @@ def build_docx() -> Path:
     add_heading_1(doc, "9. Referencias bibliográficas (Normas APA 7.ª edición)")
     refs = [
         "Bass, L., Clements, P., & Kazman, R. (2021). Software architecture in practice (4th ed.). Addison-Wesley Professional.",
+        "Blank, S., & Dorf, B. (2012). The startup owner's manual: The step-by-step guide for building a great company. K&S Ranch.",
         "Congreso de la República de Colombia. (2012). Ley Estatutaria 1581 de 2012, por la cual se dictan disposiciones generales para la protección de datos personales. Diario Oficial No. 48.587.",
         "Grassi, P. A., Fenton, J. L., Newton, E. M., Perlner, R. A., Regenscheid, A. R., Burr, W. E., Richer, J. P., Lefkovitz, N. B., Danker, J. M., Choong, Y.-Y., Greene, K. K., & Theofanos, M. F. (2017). Digital identity guidelines: Authentication and lifecycle management (NIST Special Publication 800-63B). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-63b",
         "International Organization for Standardization. (2023). Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model (ISO/IEC 25010:2023).",
+        "Osterwalder, A., & Pigneur, Y. (2010). Business model generation: A handbook for visionaries, game changers, and challengers. John Wiley & Sons.",
         "OWASP Foundation. (2021). OWASP Top 10:2021 — The ten most critical web application security risks. https://owasp.org/Top10/",
         "OWASP Foundation. (2021). OWASP Application Security Verification Standard (ASVS) 4.0.3. https://owasp.org/www-project-application-security-verification-standard/",
+        "Presidencia de la República de Colombia. (2013). Decreto 1377 de 2013, por el cual se reglamenta parcialmente la Ley 1581 de 2012. Diario Oficial No. 48.834.",
         "Ries, E. (2011). The lean startup: How today's entrepreneurs use continuous innovation to create radically successful businesses. Crown Business.",
         "Sommerville, I. (2016). Software engineering (10th ed.). Pearson Education.",
         "World Wide Web Consortium (W3C). (2018). Web Content Accessibility Guidelines (WCAG) 2.1. https://www.w3.org/TR/WCAG21/",
@@ -666,6 +788,8 @@ def build_docx() -> Path:
             ["Anexo B", "docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md", "Contraste de alternativas, diagrama de arquitectura, gobierno de datos y manual breve de uso."],
             ["Anexo C", "docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md", "Casos de prueba fechados (Fase A) y protocolo + consentimiento para usuarios humanos (Fase B)."],
             ["Anexo D", "docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md", "Registro de decisiones ADRs, decisión de iteración y backlog priorizado v1.1 / v2.0."],
+            ["Anexo E", "docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md", "Desarrollo de la idea de negocio SaaS, Business Model Canvas, análisis competitivo, finanzas y plan de avances 90 días."],
+            ["Plan de Negocio", "entrega/Plan_de_Negocio_y_Avances_TurnoSeguro.docx", "Entregable ejecutivo independiente de Idea de Negocio, modelo SaaS y plan de avances."],
             ["Software PMV", "pmv_turnos/", "Aplicación ejecutable FastAPI + SQLite WAL + UI WCAG 2.1 AA + suite de pruebas."],
             ["Evidencias", "evidencias/", "Reportes JSON/TXT de pruebas, cobertura, carga L1/L2, incidencias, gráficos e historial Git."],
         ],
@@ -678,6 +802,161 @@ def build_docx() -> Path:
     return out_docx
 
 
+def build_business_plan_docx(biz_img: Path) -> Path:
+    """Genera el documento Word ejecutivo independiente de Idea de Negocio y Plan de Avances."""
+    doc = Document()
+    for sec in doc.sections:
+        sec.top_margin = Cm(2.1)
+        sec.bottom_margin = Cm(2.1)
+        sec.left_margin = Cm(2.1)
+        sec.right_margin = Cm(2.1)
+        sec.different_first_page_header_footer = True
+
+        hdr = sec.header.paragraphs[0]
+        hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        rh = hdr.add_run("TURNOSEGURO SaaS · IDEA DE NEGOCIO, VIABILIDAD Y PLAN DE AVANCES (NIVEL PROFESIONAL)")
+        rh.font.name = "Calibri"
+        rh.font.size = Pt(8.5)
+        rh.font.color.rgb = MUTED
+
+        ftr = sec.footer.paragraphs[0]
+        ftr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        rf1 = ftr.add_run("Anexo E — Plan de Negocio y Avances TurnoSeguro · Página ")
+        rf1.font.name = "Calibri"
+        rf1.font.size = Pt(8.5)
+        rf1.font.color.rgb = MUTED
+        rf_pg = ftr.add_run()
+        rf_pg.font.name = "Calibri"
+        rf_pg.font.size = Pt(8.5)
+        rf_pg.font.color.rgb = MUTED
+        add_page_number_to_run(rf_pg)
+
+    # Portada compacta ejecutiva
+    banner = doc.add_table(rows=1, cols=1)
+    banner.alignment = WD_TABLE_ALIGNMENT.CENTER
+    bc = banner.cell(0, 0)
+    set_cell_shading(bc, HEX_NAVY)
+    set_cell_margins(bc, top=200, bottom=200, left=200, right=200)
+    bp = bc.paragraphs[0]
+    r1 = bp.add_run("AVANCE ESTRATÉGICO Y COMERCIAL  |  INGENIERÍA DE SOFTWARE — NIVEL PROFESIONAL\n")
+    r1.bold = True
+    r1.font.name = "Calibri"
+    r1.font.size = Pt(9.5)
+    r1.font.color.rgb = RGBColor(219, 234, 254)
+    r2 = bp.add_run("Idea de Negocio, Modelo SaaS y Plan de Avances: TurnoSeguro")
+    r2.bold = True
+    r2.font.name = "Calibri"
+    r2.font.size = Pt(19)
+    r2.font.color.rgb = RGBColor(255, 255, 255)
+
+    p_sub = doc.add_paragraph()
+    p_sub.paragraph_format.space_before = Pt(10)
+    p_sub.paragraph_format.space_after = Pt(12)
+    rs = p_sub.add_run("Evolución empresarial del Producto Mínimo Viable TurnoSeguro v1.0 hacia una plataforma B2B de asignación segura de turnos, privacidad por diseño y auditoría verificable SHA-256.")
+    rs.italic = True
+    rs.font.name = "Calibri"
+    rs.font.size = Pt(11)
+    rs.font.color.rgb = ACCENT
+
+    add_callout(
+        doc,
+        "DISTINCIÓN METODOLÓGICA Y ÉTICA:",
+        "Las capacidades técnicas del núcleo (0 sobreasignaciones en L2, 158,6 req/s, p95 = 264,55 ms, 22/22 pruebas, integridad SHA-256) están demostradas en el PMV v1.0. Las tarifas, proyecciones de clientes, punto de equilibrio y economía unitaria presentados a continuación son estimaciones e hipótesis comerciales sujetas a validación en campo (Fase B / pilotos v1.1).",
+    )
+
+    add_heading_1(doc, "1. Oportunidad de mercado y propuesta de valor")
+    add_body(
+        doc,
+        "Miles de dependencias universitarias, oficinas de trámites locales, IPS pequeñas, consultorios y firmas de servicios en Colombia y Latinoamérica operan sus agendas con herramientas informales (Excel, WhatsApp, formularios abiertos) expuestas a sobreasignaciones, reclamos sin respaldo y riesgos frente a la Ley 1581 de 2012, mientras las suites corporativas de gestión de filas resultan costosas y lentas de implementar. TurnoSeguro captura el segmento intermedio desatendido ofreciendo despliegue web rápido, precio SaaS predecible y garantías de ingeniería profesional.",
+    )
+    add_styled_table(
+        doc,
+        ["Atributo diferenciador", "Gestión informal (Excel/WhatsApp)", "Agendas genéricas (Calendly/Bookings)", "Suites Enterprise (Qmatic/ACF)", "TurnoSeguro SaaS"],
+        [
+            ["Cero colisiones ACID en ráfagas", "Nulo", "Individual", "Muy alto", "Verificado (0 colisiones L2)"],
+            ["Auditoría criptográfica SHA-256", "No", "No (logs planos)", "Solo planes altos", "Nativa desde plan base"],
+            ["Privacidad por diseño (Ley 1581)", "Riesgo alto", "Estándar genérico", "Requiere consultoría", "Nativa (PII enmascarado + consent.)"],
+            ["Accesibilidad WCAG 2.1 AA (ES)", "Baja", "Media–Alta", "Variable", "Verificada (TA-01..TA-03)"],
+            ["Precio mensual estimado/sede", "$0 (alto costo oculto)", "$10–$20/usuario", "$300–$1.500+ USD", "$0 piloto · $49 · $149 USD"],
+        ],
+        col_widths_cm=[3.6, 2.8, 3.2, 3.2, 4.0],
+    )
+
+    add_heading_1(doc, "2. Segmentos objetivo y Business Model Canvas")
+    add_bullet(doc, "Beachhead Market (Meses 1–6): ", "Dependencias universitarias (registro, bienestar, asesorías, soporte TI) y centros locales de trámites, por su alta sensibilidad a picos de demanda, accesibilidad y auditoría.")
+    add_bullet(doc, "Segmento de expansión (Meses 6–12): ", "IPS pequeñas, laboratorios, consultorios odontológicos/médicos y firmas jurídicas o contables que requieren cumplimiento de datos personales y reducción de reprocesos.")
+
+    add_styled_table(
+        doc,
+        ["Bloque del Canvas", "Definición operativa para TurnoSeguro"],
+        [
+            ["1. Segmentos de clientes", "B2B institucional/educativo (beachhead) + IPS pequeñas y servicios profesionales en Colombia/LATAM."],
+            ["2. Propuesta de valor", "Asignación cero colisiones (ACID), auditoría verificable SHA-256, privacidad Ley 1581 y accesibilidad WCAG 2.1 AA sin hardware."],
+            ["3. Canales", "Pilotos directos de 30 días, demos interactivas web, alianzas con consultores TI/calidad y referidos institucionales."],
+            ["4. Relación con clientes", "Onboarding asistido en piloto, autoservicio documentado y soporte por ticket con SLA según plan."],
+            ["5. Fuentes de ingresos", "Suscripción SaaS mensual/anual ($0 Piloto · $49 Estándar · $149 Institucional Pro) + setup opcional."],
+            ["6. Recursos clave", "Código PMV FastAPI + motor ACID + auditoría SHA-256 + suite automatizada (90,25% cobertura) + equipo de Ingeniería."],
+            ["7. Actividades clave", "Ejecución piloto Fase B, endurecimiento HTTPS v1.1, migración PostgreSQL/Redis v2.0 y captación B2B."],
+            ["8. Socios clave", "Proveedores cloud gestionados, pasarela correo transaccional opt-in, incubadoras universitarias y consultores legales/TI."],
+            ["9. Estructura de costos", "OPEX esbelto: $350 USD/mes en fase piloto (M1–M4) y $750 USD/mes en operación comercial (M5–M12)."],
+        ],
+        col_widths_cm=[4.2, 12.6],
+    )
+
+    add_heading_1(doc, "3. Modelo de ingresos, economía unitaria y proyección a 12 meses")
+    add_styled_table(
+        doc,
+        ["Plan SaaS", "Precio USD/mes", "Referencia COP/mes", "Alcance principal"],
+        [
+            ["Piloto / Académico", "$0", "$0", "1 sede · hasta 200 turnos/mes · auditoría 30 días · 1 admin."],
+            ["Estándar PYME", "$49", "$196.000", "1 sede · hasta 3.000 turnos/mes · 5 operadores · auditoría 90 d + CSV/JSON + correo opt-in."],
+            ["Institucional Pro", "$149", "$596.000", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis dedicado + SLA (v2.0)."],
+        ],
+        col_widths_cm=[3.2, 2.5, 3.0, 8.1],
+    )
+    add_styled_table(
+        doc,
+        ["Escenario (Año 1)", "Clientes M12", "MRR M12", "Ingresos Año 1", "OPEX Año 1", "Resultado Año 1", "Mes equilibrio"],
+        [
+            ["Conservador", "10 clientes", "$690 USD", "$3.830 USD", "$7.400 USD", "-$3.570 USD", "Mes 13–14"],
+            ["Base (Objetivo)", "18 clientes", "$1.282 USD", "$7.526 USD", "$7.400 USD", "+$126 USD", "Mes 9"],
+            ["Optimista", "28 clientes", "$2.172 USD", "$12.715 USD", "$8.200 USD", "+$4.515 USD", "Mes 6"],
+        ],
+        col_widths_cm=[2.6, 2.2, 2.2, 2.5, 2.3, 2.6, 2.4],
+    )
+    add_bullet(doc, "Economía unitaria proyectada (Hipótesis): ", "ARPU ponderado $74 USD/mes (75% Estándar / 25% Pro) · Margen bruto ~85% ($63 USD/mes) · Punto de equilibrio fase comercial = 12 clientes pagos · CAC objetivo ≤ $220 USD (payback ~3,5 meses) · LTV estimado $1.575 USD (LTV/CAC ≈ 7,1x).")
+
+    p_img = doc.add_paragraph()
+    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_img.add_run().add_picture(str(biz_img), width=Inches(6.3))
+    p_cap = doc.add_paragraph("Figura 1. Proyección comparativa de Ingreso Mensual Recurrente (MRR) frente a OPEX mensual en tres escenarios a 12 meses. Fuente: elaboración propia con supuestos explícitos del Anexo E.")
+    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_cap.runs[0].font.size = Pt(8.8)
+    p_cap.runs[0].italic = True
+    p_cap.runs[0].font.color.rgb = MUTED
+
+    add_heading_1(doc, "4. Estrategia Go-To-Market, marco legal y plan de avances (90 días)")
+    add_styled_table(
+        doc,
+        ["Horizonte", "Avances técnicos (Producto)", "Avances de negocio (Mercado)", "Hito verificable"],
+        [
+            ["Mes 1 (Días 1–30)", "Piloto UX Fase B (BL-01) + empaquetado Docker y proxy TLS HTTPS (BL-04).", "10 entrevistas B2B (guion Anexo E.7), validación de precios y captación de 2–3 pilotos.", "Reporte SUS real + Informe entrevistas B2B + 2 acuerdos piloto."],
+            ["Mes 2 (Días 31–60)", "Exportación firmada de auditoría + purga 90 d (BL-02) y correo opt-in (BL-03).", "Operación de 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo y NPS.", "Versión v1.1 en piloto real + tablero de adopción en campo."],
+            ["Mes 3 (Días 61–90)", "Migración PostgreSQL + Redis multi-tenant (BL-05/06) solo si se valida tracción.", "Conversión ≥ 50% de pilotos a suscripción o carta de intención (LOI) + DPA Ley 1581.", "Decisión Go/No-Go a v2.0 + primeros ingresos recurrentes (MRR)."],
+        ],
+        col_widths_cm=[2.6, 4.9, 5.1, 4.2],
+    )
+    add_bullet(doc, "Cumplimiento legal y propiedad intelectual: ", "Alineado a la Ley Estatutaria 1581 de 2012 y Decreto 1377 de 2013 (cliente como Responsable, TurnoSeguro como Encargado mediante DPA). Base académica v1.0 bajo licencia MIT; módulos SaaS multi-tenant bajo modelo open-core/comercial respetando licencias permisivas de dependencias.")
+    add_bullet(doc, "Instrumento de validación B2B listo: ", "El guion completo de 6 preguntas para entrevistas de descubrimiento comercial y validación de precio se encuentra en docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md (sección E.7).")
+
+    ENTREGA_DIR.mkdir(parents=True, exist_ok=True)
+    out_biz = ENTREGA_DIR / "Plan_de_Negocio_y_Avances_TurnoSeguro.docx"
+    doc.save(str(out_biz))
+    return out_biz
+
+
 if __name__ == "__main__":
     output = build_docx()
-    print(f"Documento Word generado exitosamente en: {output}")
+    biz_output = build_business_plan_docx(GRAFICOS_DIR / "grafico_proyeccion_negocio.png")
+    print(f"Documento Word principal generado en: {output}")
+    print(f"Documento Word de Idea de Negocio generado en: {biz_output}")
