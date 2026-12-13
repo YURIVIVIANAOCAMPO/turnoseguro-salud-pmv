@@ -10,7 +10,13 @@ from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Cm, Inches, Pt, RGBColor
+
+DEMO_URL = "https://yurivivianaocampo.github.io/turnoseguro-salud-pmv/"
+REPO_URL = "https://github.com/YURIVIVIANAOCAMPO/turnoseguro-salud-pmv"
+BLOB_BASE = f"{REPO_URL}/blob/main"
+TREE_BASE = f"{REPO_URL}/tree/main"
 from PIL import Image, ImageDraw, ImageFont
 
 WORKSPACE = Path(__file__).resolve().parent.parent.parent
@@ -287,6 +293,62 @@ def set_table_borders(table, border_hex: str = HEX_BORDER) -> None:
     tblPr.append(borders)
 
 
+def add_hyperlink(paragraph, text: str, url: str, font_size: float = 9.8, bold: bool = False) -> None:
+    """Inserta un hipervínculo OOXML real (clicables tanto en Word como al exportar a PDF)."""
+    part = paragraph.part
+    r_id = part.relate_to(url, RT.HYPERLINK, is_external=True)
+
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+
+    rFonts = OxmlElement("w:rFonts")
+    rFonts.set(qn("w:ascii"), "Calibri")
+    rFonts.set(qn("w:hAnsi"), "Calibri")
+    rPr.append(rFonts)
+
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "005FCC")
+    rPr.append(color)
+
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rPr.append(u)
+
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(font_size * 2)))
+    rPr.append(sz)
+
+    if bold:
+        rPr.append(OxmlElement("w:b"))
+
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
+def add_link_bullet(doc: Document, bold_prefix: str, link_text: str, url: str, suffix: str = "") -> None:
+    p = doc.add_paragraph(style="List Bullet")
+    p.paragraph_format.space_after = Pt(3.5)
+    p.paragraph_format.line_spacing = 1.12
+    rb = p.add_run(bold_prefix)
+    rb.bold = True
+    rb.font.name = "Calibri"
+    rb.font.size = Pt(10.0)
+    rb.font.color.rgb = DARK_TEXT
+    add_hyperlink(p, link_text, url, font_size=10.0, bold=True)
+    if suffix:
+        rs = p.add_run(suffix)
+        rs.font.name = "Calibri"
+        rs.font.size = Pt(9.8)
+        rs.font.color.rgb = MUTED
+
+
 def add_page_number_to_run(run) -> None:
     fldChar1 = OxmlElement("w:fldChar")
     fldChar1.set(qn("w:fldCharType"), "begin")
@@ -505,19 +567,36 @@ def build_docx() -> Path:
 
     add_styled_table(
         doc,
-        ["Campo de identificación", "Detalle (campos entre corchetes editables por el estudiante)"],
+        ["Campo de identificación", "Detalle de la entrega"],
         [
             ["Programa académico", "Ingeniería de Software"],
             ["Nivel de formación", "Profesional"],
-            ["Modalidad de opción de grado", "Producto Mínimo Viable (PMV)"],
-            ["Autor(es)", "[Nombre(s) y Apellido(s) del Estudiante] — ID: [Documento / Código]"],
+            ["Modalidad de opción de grado", "Producto Mínimo Viable (PMV) — Sector Salud (Colombia)"],
+            ["Autora", "Yury Viviana Ocampo — Código / Carpeta: 19655"],
             ["Institución / Facultad", "[Nombre de la Institución Universitaria — Facultad / Escuela de Ingeniería]"],
             ["Docente / Acompañante", "[Nombre del Docente / Director de Opción de Grado]"],
             ["Fecha de elaboración", "12 de diciembre de 2026 (evidencias técnicas ejecutadas el 2026-12-13 UTC)"],
-            ["Artefacto y repositorio", "pmv_turnos/ (TurnoSeguro v1.0.0) · Repositorio Git local + evidencias/ + docs/"],
+            ["Demo interactiva en línea", DEMO_URL],
+            ["Repositorio oficial GitHub", REPO_URL],
         ],
         col_widths_cm=[5.2, 11.4],
     )
+
+    p_links = doc.add_paragraph()
+    p_links.paragraph_format.space_before = Pt(6)
+    p_links.paragraph_format.space_after = Pt(8)
+    rl1 = p_links.add_run("Acceso directo clicable — Demo en vivo (GitHub Pages): ")
+    rl1.bold = True
+    rl1.font.name = "Calibri"
+    rl1.font.size = Pt(10.2)
+    rl1.font.color.rgb = NAVY
+    add_hyperlink(p_links, DEMO_URL, DEMO_URL, font_size=10.2, bold=True)
+    rl2 = p_links.add_run("\nRepositorio completo y código fuente (GitHub): ")
+    rl2.bold = True
+    rl2.font.name = "Calibri"
+    rl2.font.size = Pt(10.2)
+    rl2.font.color.rgb = NAVY
+    add_hyperlink(p_links, REPO_URL, REPO_URL, font_size=10.2, bold=True)
 
     add_callout(
         doc,
@@ -775,24 +854,21 @@ def build_docx() -> Path:
         r.font.size = Pt(9.8)
         r.font.color.rgb = DARK_TEXT
 
-    # --- ÍNDICE DE ANEXOS DEL PAQUETE ---
-    add_heading_1(doc, "10. Mapa de anexos y evidencias localizables del paquete")
-    add_styled_table(
+    # --- ÍNDICE DE ANEXOS Y ENLACES CLICABLES DEL PAQUETE ---
+    add_heading_1(doc, "10. Enlaces verificables a demostración, anexos y evidencias en línea")
+    add_body(
         doc,
-        ["Anexo / Artefacto", "Ubicación en el paquete", "Contenido principal"],
-        [
-            ["Anexo A", "docs/Anexo_A_Ficha_Inicio_y_Hipotesis.md", "Ficha editable de inicio (Sección 8), fichas de hipótesis y matriz de riesgos."],
-            ["Anexo B", "docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md", "Contraste de alternativas, diagrama de arquitectura, gobierno de datos y manual breve de uso."],
-            ["Anexo C", "docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md", "Casos de prueba fechados (Fase A) y protocolo + consentimiento para usuarios humanos (Fase B)."],
-            ["Anexo D", "docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md", "Registro de decisiones ADRs, decisión de iteración y backlog priorizado v1.1 / v2.0."],
-            ["Proyecto y Negocio Salud", "docs/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md", "Desarrollo profundo del proyecto TurnoSeguro Salud, modelo SaaS, inversión inicial, finanzas y plan de avances 90 días."],
-            ["Word Proyecto Salud", "entrega/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx", "Entregable Word independiente de explicación del proyecto, idea de negocio Salud y guía del demo."],
-            ["Demo GitHub Pages", "site/ + .github/workflows/deploy-pages.yml", "Aplicación web 100 % interactiva lista para publicar en GitHub Pages con Web Crypto SHA-256."],
-            ["Software PMV Backend", "pmv_turnos/", "Aplicación ejecutable FastAPI + SQLite WAL + UI WCAG 2.1 AA + suite de pruebas."],
-            ["Evidencias", "evidencias/", "Reportes JSON/TXT de pruebas, cobertura, carga L1/L2, incidencias, gráficos e historial Git."],
-        ],
-        col_widths_cm=[3.0, 6.2, 7.4],
+        "Todos los artefactos, anexos metodológicos, código fuente y reportes reales de ejecución se encuentran publicados y accesibles mediante los siguientes enlaces directos:",
     )
+    add_link_bullet(doc, "Demo Web Interactiva (GitHub Pages — Responsive + COP): ", DEMO_URL, DEMO_URL, " (cuentas demo: paciente.demo / SaludDemo#2026 y admin.ips / AdminSalud#2026)")
+    add_link_bullet(doc, "Repositorio Oficial en GitHub: ", REPO_URL, REPO_URL, " (control de versiones completo)")
+    add_link_bullet(doc, "Anexo A — Ficha de inicio, hipótesis y matriz de riesgos: ", "docs/Anexo_A_Ficha_Inicio_y_Hipotesis.md", f"{BLOB_BASE}/docs/Anexo_A_Ficha_Inicio_y_Hipotesis.md")
+    add_link_bullet(doc, "Anexo B — Arquitectura, contraste de alternativas y manual de uso: ", "docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md", f"{BLOB_BASE}/docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md")
+    add_link_bullet(doc, "Anexo C — Protocolo de validación, casos fechados y consentimiento Fase B: ", "docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md", f"{BLOB_BASE}/docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md")
+    add_link_bullet(doc, "Anexo D — Bitácora de decisiones (ADRs) y backlog priorizado: ", "docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md", f"{BLOB_BASE}/docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md")
+    add_link_bullet(doc, "Proyecto e Idea de Negocio en Salud (Colombia — COP): ", "docs/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md", f"{BLOB_BASE}/docs/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md")
+    add_link_bullet(doc, "Software PMV Backend (FastAPI + SQLite WAL + 22 pruebas): ", "pmv_turnos/", f"{TREE_BASE}/pmv_turnos")
+    add_link_bullet(doc, "Reportes reales de pruebas, cobertura (90,25 %), carga L1/L2 e incidencias: ", "evidencias/", f"{TREE_BASE}/evidencias")
 
     ENTREGA_DIR.mkdir(parents=True, exist_ok=True)
     out_docx = ENTREGA_DIR / "Documento_Final_PMV_TurnoSeguro_Profesional.docx"
@@ -849,12 +925,30 @@ def build_salud_business_docx(biz_img: Path) -> Path:
 
     p_sub = doc.add_paragraph()
     p_sub.paragraph_format.space_before = Pt(10)
-    p_sub.paragraph_format.space_after = Pt(12)
-    rs = p_sub.add_run("Plataforma SaaS de asignación segura de citas médicas para IPS ambulatorias, consultorios y laboratorios clínicos: control anti-colisión ACID, privacidad por diseño (Ley 1581), accesibilidad WCAG 2.1 AA, auditoría SHA-256 y demo interactiva en GitHub Pages.")
+    p_sub.paragraph_format.space_after = Pt(8)
+    rs = p_sub.add_run("Plataforma SaaS en pesos colombianos (COP) de asignación segura de citas médicas para IPS ambulatorias, consultorios y laboratorios clínicos en Colombia: control anti-colisión ACID, privacidad por diseño (Ley 1581), accesibilidad WCAG 2.1 AA y auditoría SHA-256.")
     rs.italic = True
     rs.font.name = "Calibri"
-    rs.font.size = Pt(10.8)
+    rs.font.size = Pt(10.6)
     rs.font.color.rgb = ACCENT
+
+    p_meta = doc.add_paragraph()
+    p_meta.paragraph_format.space_after = Pt(10)
+    rm1 = p_meta.add_run("Autora: ")
+    rm1.bold = True
+    rm1.font.name = "Calibri"
+    rm1.font.size = Pt(10)
+    p_meta.add_run("Yury Viviana Ocampo (19655)  ·  ").font.size = Pt(10)
+    rm2 = p_meta.add_run("Demo en vivo: ")
+    rm2.bold = True
+    rm2.font.name = "Calibri"
+    rm2.font.size = Pt(10)
+    add_hyperlink(p_meta, DEMO_URL, DEMO_URL, font_size=10.0, bold=True)
+    rm3 = p_meta.add_run("\nRepositorio GitHub: ")
+    rm3.bold = True
+    rm3.font.name = "Calibri"
+    rm3.font.size = Pt(10)
+    add_hyperlink(p_meta, REPO_URL, REPO_URL, font_size=10.0, bold=True)
 
     add_callout(
         doc,
@@ -957,7 +1051,10 @@ def build_salud_business_docx(biz_img: Path) -> Path:
         ],
         col_widths_cm=[2.6, 5.0, 5.0, 4.2],
     )
-    add_bullet(doc, "Qué demuestra el Demo público en GitHub Pages (site/): ", "(1) Portal de citas con acceso rápido Paciente/Admin IPS y 5 especialidades médicas; (2) Simulador interactivo de carrera crítica de 20 pacientes simultáneos sobre 1 franja; (3) Auditoría SHA-256 real (Web Crypto API) con botón de simulación de alteración maliciosa (TS-09); (4) Presentación interactiva de negocio con calculadora de punto de equilibrio y tablero de evidencias del backend.")
+    add_bullet(doc, "Qué demuestra la Demo pública en GitHub Pages: ", "(1) Portal de citas responsive con acceso rápido Paciente/Admin IPS y 5 especialidades médicas; (2) Simulador interactivo de carrera crítica de 20 pacientes simultáneos sobre 1 franja; (3) Auditoría SHA-256 real (Web Crypto API) con botón de simulación de alteración maliciosa (TS-09); (4) Presentación interactiva de negocio con calculadora en pesos colombianos (COP) y tablero de evidencias del backend.")
+    add_link_bullet(doc, "Abrir Demo Interactiva en vivo: ", DEMO_URL, DEMO_URL)
+    add_link_bullet(doc, "Consultar repositorio y código fuente completo: ", REPO_URL, REPO_URL)
+    add_link_bullet(doc, "Evidencias técnicas reales (pruebas, cobertura y carga): ", f"{TREE_BASE}/evidencias", f"{TREE_BASE}/evidencias")
 
     ENTREGA_DIR.mkdir(parents=True, exist_ok=True)
     out_biz = ENTREGA_DIR / "Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx"
