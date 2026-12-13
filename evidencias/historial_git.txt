@@ -1,4 +1,35 @@
-﻿commit 27ecbfc7527e92d71d2105ab1e4ef02141f24754 (HEAD -> master)
+﻿commit f7f2c972ddf2a822897fa570e434ecd9ab3c71ff (HEAD -> master)
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:52:48 2026 -0500
+
+    feat(salud): enfocar proyecto e idea de negocio al sector Salud, eliminar archivos genericos y agregar demo interactiva para GitHub Pages
+
+ .github/workflows/deploy-pages.yml                 |  39 +
+ README.md                                          |  85 +-
+ docs/Anexo_A_Ficha_Inicio_y_Hipotesis.md           |   4 +-
+ docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md       | 177 ----
+ .../Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md | 189 +++++
+ docs/Documento_Final_PMV_Profesional.md            |  20 +-
+ docs/scripts/generar_docx.py                       | 141 ++--
+ ...sarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx} | Bin 86847 -> 87599 bytes
+ ...ocumento_Final_PMV_TurnoSeguro_Profesional.docx | Bin 174503 -> 174737 bytes
+ pmv_turnos/app/database.py                         |   6 +-
+ site/.nojekyll                                     |   0
+ site/app.js                                        | 890 +++++++++++++++++++++
+ site/index.html                                    | 507 ++++++++++++
+ site/styles.css                                    | 645 +++++++++++++++
+ 14 files changed, 2395 insertions(+), 308 deletions(-)
+
+commit e3ba189fb33c6763c2bb7be7a31263ba6d4e08e6
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:18:13 2026 -0500
+
+    chore(evidencias): actualizar historial Git tras avance de idea de negocio
+
+ evidencias/historial_git.txt | 21 ++++++++++++++++++---
+ 1 file changed, 18 insertions(+), 3 deletions(-)
+
+commit 27ecbfc7527e92d71d2105ab1e4ef02141f24754
 Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
 Date:   Sat Dec 12 20:18:12 2026 -0500
 
