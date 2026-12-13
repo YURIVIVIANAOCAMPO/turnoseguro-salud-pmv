@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TurnoSeguro PMV — Módulo de Asignación Segura de Turnos</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">TS</span>
+        <div>
+          <h1 class="brand-title">TurnoSeguro PMV</h1>
+          <p class="brand-subtitle">Asignación Segura de Turnos · Autenticación y Auditoría Verificable</p>
+        </div>
+      </div>
+      <nav aria-label="Estado de sesión" class="session-nav">
+        <span id="session-user-badge" class="user-badge hidden" aria-live="polite"></span>
+        <button id="btn-logout" type="button" class="btn btn-outline hidden">Cerrar sesión</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <div id="global-alert" class="alert hidden" role="status" aria-live="polite"></div>
+
+    <!-- Vista de Autenticación -->
+    <section id="auth-section" class="card auth-card" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Acceso autenticado al módulo de turnos</h2>
+      <p class="helper-text">
+        Inicie sesión o cree una cuenta para consultar y reservar franjas disponibles con registro de auditoría.
+      </p>
+
+      <div class="tabs" role="tablist" aria-label="Opciones de acceso">
+        <button id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login" class="tab-btn active">
+          Iniciar sesión
+        </button>
+        <button id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register" class="tab-btn">
+          Crear cuenta
+        </button>
+      </div>
+
+      <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+        <form id="form-login" novalidate>
+          <div class="form-group">
+            <label for="login-username">Usuario</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" required placeholder="Ej. usuario.demo">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Ingrese su contraseña">
+          </div>
+          <button type="submit" class="btn btn-primary">Ingresar</button>
+        </form>
+        <div class="demo-box" aria-label="Cuentas de demostración local">
+          <p><strong>Cuentas de demostración (entorno local):</strong></p>
+          <ul>
+            <li>Usuario estándar: <code>usuario.demo</code> / <code>TurnoDemo#2026</code></li>
+            <li>Administrador: <code>admin</code> / <code>AdminTurno#2026</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" class="hidden">
+        <form id="form-register" novalidate>
+          <div class="form-group">
+            <label for="reg-username">Nombre de usuario</label>
+            <input id="reg-username" name="username" type="text" autocomplete="username" required minlength="4" maxlength="32" placeholder="mínimo 4 caracteres (a-z, 0-9, ., _, -)">
+          </div>
+          <div class="form-group">
+            <label for="reg-display-name">Nombre completo visible</label>
+            <input id="reg-display-name" name="display_name" type="text" autocomplete="name" required minlength="3" maxlength="80" placeholder="Ej. Laura Gómez">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Correo electrónico</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" required placeholder="nombre@ejemplo.edu">
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Contraseña segura</label>
+            <input id="reg-password" name="password" type="password" autocomplete="new-password" required minlength="10" aria-describedby="pw-policy-hint">
+            <small id="pw-policy-hint" class="field-hint">
+              Mínimo 10 caracteres, incluyendo mayúscula, minúscula, número y símbolo especial.
+            </small>
+          </div>
+          <div class="form-group checkbox-group">
+            <input id="reg-consent" name="consent_accepted" type="checkbox" required>
+            <label for="reg-consent">
+              Acepto el tratamiento mínimo de datos (correo enmascarado y bitácora de auditoría con retención de 90 días).
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Registrar cuenta</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Vista Principal Autenticada -->
+    <section id="app-section" class="hidden" aria-label="Panel de gestión de turnos">
+      <div class="workspace-grid">
+        <!-- Columna 1: Franjas disponibles -->
+        <section class="card" aria-labelledby="slots-heading">
+          <div class="section-header">
+            <h2 id="slots-heading">Franjas de atención</h2>
+            <button id="btn-refresh-slots" type="button" class="btn btn-secondary btn-sm">Actualizar</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="form-group inline-group">
+              <label for="filter-status">Estado</label>
+              <select id="filter-status">
+                <option value="AVAILABLE" selected>Disponibles</option>
+                <option value="">Todos</option>
+                <option value="BOOKED">Asignados</option>
+              </select>
+            </div>
+            <div class="form-group inline-group">
+              <label for="booking-notes">Observación opcional para reserva</label>
+              <input id="booking-notes" type="text" maxlength="240" placeholder="Ej. Renovación de documento">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" aria-describedby="slots-heading">
+              <thead>
+                <tr>
+                  <th scope="col">Servicio</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Horario</th>
+                  <th scope="col">Ubicación</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="slots-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Columna 2: Mis reservas -->
+        <section class="card" aria-labelledby="appts-heading">
+          <div class="section-header">
+            <h2 id="appts-heading">Mis turnos asignados</h2>
+            <button id="btn-refresh-appts" type="button" class="btn btn-secondary btn-sm">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" aria-describedby="appts-heading">
+              <thead>
+                <tr>
+                  <th scope="col">Código</th>
+                  <th scope="col">Servicio y horario</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="appts-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Panel de Administración y Auditoría (solo rol admin) -->
+      <section id="admin-section" class="card admin-panel hidden" aria-labelledby="admin-heading">
+        <div class="section-header">
+          <h2 id="admin-heading">Panel de administración, métricas y auditoría criptográfica</h2>
+          <div class="btn-group">
+            <button id="btn-verify-audit" type="button" class="btn btn-primary btn-sm">Verificar cadena SHA-256</button>
+            <button id="btn-refresh-audit" type="button" class="btn btn-secondary btn-sm">Refrescar panel</button>
+          </div>
+        </div>
+
+        <div id="metrics-grid" class="metrics-grid" aria-label="Indicadores operativos del sistema"></div>
+        <div id="audit-integrity-box" class="integrity-box hidden" role="status" aria-live="polite"></div>
+
+        <div class="admin-grid">
+          <div>
+            <h3>Crear nueva franja</h3>
+            <form id="form-create-slot" class="slot-form" novalidate>
+              <div class="form-group">
+                <label for="slot-service">Servicio</label>
+                <input id="slot-service" type="text" required placeholder="Ej. Atención al Ciudadano">
+              </div>
+              <div class="form-group">
+                <label for="slot-date">Fecha</label>
+                <input id="slot-date" type="date" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="slot-start">Inicio</label>
+                  <input id="slot-start" type="time" required value="11:00">
+                </div>
+                <div class="form-group">
+                  <label for="slot-end">Fin</label>
+                  <input id="slot-end" type="time" required value="11:30">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="slot-location">Ubicación</label>
+                <input id="slot-location" type="text" required placeholder="Ej. Módulo B - Piso 1">
+              </div>
+              <button type="submit" class="btn btn-primary">Publicar franja</button>
+            </form>
+          </div>
+
+          <div>
+            <h3>Últimos eventos de auditoría</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Fecha (UTC)</th>
+                    <th scope="col">Actor</th>
+                    <th scope="col">Acción</th>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Hash (prefijo)</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p>TurnoSeguro PMV v1.0.0 · Opción de Grado Ingeniería de Software (Nivel Profesional) · Privacidad por diseño y accesibilidad WCAG 2.1 AA.</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
