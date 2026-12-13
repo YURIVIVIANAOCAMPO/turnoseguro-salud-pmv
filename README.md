@@ -26,19 +26,12 @@ turnoseguro-salud-pmv/
 └── README.md
 ```
 
-## Publicar el demo en GitHub Pages (3 pasos)
+## Demo en vivo en GitHub Pages
 
-1. Crea un repositorio público en GitHub llamado **`turnoseguro-salud-pmv`** (sin inicializar README ni `.gitignore`).
-2. Conecta tu repositorio local y sube la rama principal:
+- **URL pública del Demo:** https://yurivivianaocampo.github.io/turnoseguro-salud-pmv/
+- **Repositorio GitHub:** https://github.com/YURIVIVIANAOCAMPO/turnoseguro-salud-pmv
 
-```powershell
-git branch -M main
-git remote add origin https://github.com/TU-USUARIO/turnoseguro-salud-pmv.git
-git push -u origin main
-```
-
-3. En GitHub entra a **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions**. En ~30 segundos el demo quedará publicado en:
-   `https://TU-USUARIO.github.io/turnoseguro-salud-pmv/`
+> En GitHub: **Settings → Pages → Build and deployment → Source → GitHub Actions** (despliegue automático desde `site/` con `.github/workflows/deploy-pages.yml`).
 
 ## Ejecutar el backend completo (FastAPI + SQLite WAL) localmente
 

@@ -9,3 +9,5 @@ venv/
 *.log
 .DS_Store
 Thumbs.db
+~$*.docx
+entrega/Plan_de_Negocio_y_Avances_TurnoSeguro.docx
