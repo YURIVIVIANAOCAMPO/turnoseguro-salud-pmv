@@ -146,9 +146,9 @@ def seed_demo_records(db_path: Path, hash_password_fn, mask_email_fn, hash_email
 
         base_date = datetime.now(timezone.utc).date() + timedelta(days=1)
         services = [
-            ("Atención al Ciudadano", "Módulo A - Piso 1"),
-            ("Soporte Técnico TI", "Mesa de Ayuda - Piso 2"),
-            ("Asesoría Académica", "Sala de Orientación - Bloque B"),
+            ("Medicina General", "Consultorio 101 - Piso 1"),
+            ("Odontología General", "Consultorio 204 - Piso 2"),
+            ("Laboratorio Clínico", "Sala de Toma de Muestras - Piso 1"),
         ]
         hours = [("08:00", "08:30"), ("09:00", "09:30"), ("10:00", "10:30"), ("14:00", "14:30")]
 

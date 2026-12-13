@@ -1,72 +1,53 @@
-# TurnoSeguro PMV v1.0 — Paquete de Entrega (Nivel Profesional)
+# TurnoSeguro Salud — PMV Profesional + Demo Interactiva en GitHub Pages
 
-Desarrollo integral del **Manual de Opción de Grado: Producto Mínimo Viable (PMV) — Ingeniería de Software (Nivel Profesional)**, basado en el tema orientador *Módulo de asignación segura de turnos*.
+Desarrollo integral del **Manual de Opción de Grado: Producto Mínimo Viable (PMV) — Ingeniería de Software (Nivel Profesional)** enfocado 100 % al **sector Salud** (*asignación segura de citas médicas en IPS ambulatorias, consultorios y laboratorios clínicos*).
 
-## Estructura del paquete de entrega
+## Estructura limpia del repositorio
 
 ```text
-proyectofinal/
-├── Manual_03_PMV_Ingenieria_de_Software_3_niveles.pdf   # Guía original
-├── README.md                                            # Esta guía rápida
-├── LICENSE                                              # Licencia MIT
-├── pmv_turnos/                                          # Artefacto ejecutable PMV v1.0
-│   ├── run.py                                           # Arranque del servidor web
-│   ├── requirements.txt                                 # Dependencias Python
-│   ├── app/                                             # Backend FastAPI + SQLite WAL + UI WCAG 2.1 AA
-│   └── tests/                                           # Suite funcional, seguridad, accesibilidad y carga
-├── evidencias/                                          # Reportes reales fechados y bitácoras
-│   ├── reporte_pruebas_funcionales_seguridad.json/.txt
-│   ├── reporte_cobertura.json
-│   ├── reporte_pruebas_carga.json/.txt
-│   ├── registro_incidencias.md
-│   └── historial_git.txt
-├── docs/                                                # Documento final y anexos en Markdown
+turnoseguro-salud-pmv/
+├── .github/workflows/deploy-pages.yml                   # Despliegue automático del demo en GitHub Pages
+├── site/                                                # Demo web 100% interactiva para GitHub Pages (HTML/CSS/JS + Web Crypto SHA-256)
+├── pmv_turnos/                                          # Backend ejecutable FastAPI + SQLite WAL + UI WCAG 2.1 AA + 22 pruebas
+├── evidencias/                                          # Reportes reales fechados (pruebas, cobertura, carga L1/L2, gráficos, Git)
+├── docs/                                                # Documento final del PMV, anexos A-D y desarrollo del proyecto/negocio Salud
 │   ├── Documento_Final_PMV_Profesional.md
+│   ├── Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md
 │   ├── Anexo_A_Ficha_Inicio_y_Hipotesis.md
 │   ├── Anexo_B_Arquitectura_y_Manual_de_Uso.md
 │   ├── Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md
 │   ├── Anexo_D_Bitacora_Decisiones_y_Backlog.md
-│   ├── Anexo_E_Idea_de_Negocio_y_Viabilidad.md
-│   └── scripts/generar_docx.py                          # Generador reproducible de los documentos Word (.docx)
-└── entrega/
-    ├── Documento_Final_PMV_TurnoSeguro_Profesional.docx # Documento final integrado listo para entrega académica
-    └── Plan_de_Negocio_y_Avances_TurnoSeguro.docx       # Documento ejecutivo de Idea de Negocio y Plan de Avances (90 días)
+│   └── scripts/generar_docx.py
+├── entrega/                                             # Documentos Word (.docx) listos para entrega académica
+│   ├── Documento_Final_PMV_TurnoSeguro_Profesional.docx
+│   └── Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx
+├── Manual_03_PMV_Ingenieria_de_Software_3_niveles.pdf   # Guía original
+├── LICENSE                                              # Licencia MIT
+└── README.md
 ```
 
-## Cómo ejecutar el PMV localmente
+## Publicar el demo en GitHub Pages (3 pasos)
+
+1. Crea un repositorio público en GitHub llamado **`turnoseguro-salud-pmv`** (sin inicializar README ni `.gitignore`).
+2. Conecta tu repositorio local y sube la rama principal:
 
 ```powershell
-# 1. Instalar dependencias (si no están instaladas)
-pip install -r pmv_turnos\requirements.txt
+git branch -M main
+git remote add origin https://github.com/TU-USUARIO/turnoseguro-salud-pmv.git
+git push -u origin main
+```
 
-# 2. Iniciar servidor web local
+3. En GitHub entra a **Settings → Pages → Build and deployment → Source** y selecciona **GitHub Actions**. En ~30 segundos el demo quedará publicado en:
+   `https://TU-USUARIO.github.io/turnoseguro-salud-pmv/`
+
+## Ejecutar el backend completo (FastAPI + SQLite WAL) localmente
+
+```powershell
+pip install -r pmv_turnos\requirements.txt
 python pmv_turnos\run.py --host 127.0.0.1 --port 8000
 ```
 
-- **Aplicación web accesible:** `http://127.0.0.1:8000/`
-- **API OpenAPI (Swagger):** `http://127.0.0.1:8000/docs`
-- **Cuentas de demostración (solo entorno local):**
-  - Usuario estándar: `usuario.demo` / `TurnoDemo#2026`
-  - Administrador: `admin` / `AdminTurno#2026`
-
-## Cómo reproducir las pruebas y evidencias
-
-```powershell
-# Pruebas funcionales (8), seguridad OWASP/auditoría (11), accesibilidad (3) y cobertura real
-python pmv_turnos\tests\run_all_tests.py
-
-# Pruebas reales de carga sostenida (L1) y carrera crítica anti-colisión (L2) contra Uvicorn
-python pmv_turnos\tests\load_test.py
-
-# Regenerar el documento Word (.docx) con gráficos de los reportes reales
-python docs\scripts\generar_docx.py
-```
-
-## Resumen de resultados técnicos verificados (2026-12-13)
-
-- **Pruebas automatizadas:** 22/22 aprobadas (**100,0 %**)
-- **Cobertura real medida (`app/`):** **90,25 %** (472/523 sentencias ejecutables)
-- **Carga mixta L1 (25 usuarios, 250 req):** **158,6 req/s** · `p50 = 136,12 ms` · `p95 = 264,55 ms` · `0 %` errores 5xx
-- **Contención crítica L2 (5 rondas × 20 competidores):** **5/5 confirmaciones**, **95/95 conflictos HTTP 409**, **0 sobreasignaciones**
-- **Auditoría SHA-256 post-carga:** **100 % íntegra** sobre 206 eventos registrados (y detección exacta ante alteración directa en `TS-09`)
-- **Validación con usuarios humanos (Fase B):** Protocolizada en `docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md` (pendiente de ejecución en campo; sin datos inventados).
+- **Aplicación web backend:** `http://127.0.0.1:8000/` · **OpenAPI:** `http://127.0.0.1:8000/docs`
+- **Pruebas automatizadas + cobertura real:** `python pmv_turnos\tests\run_all_tests.py`
+- **Pruebas de carga L1 y carrera crítica L2:** `python pmv_turnos\tests\load_test.py`
+- **Regenerar documentos Word (`.docx`):** `python docs\scripts\generar_docx.py`

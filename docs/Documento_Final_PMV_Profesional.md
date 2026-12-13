@@ -253,17 +253,17 @@ Durante la ejecución técnica se documentaron 4 incidencias verificables en [ev
 
 *(El registro completo de ADRs y hoja de ruta técnica se encuentra en el [Anexo D](Anexo_D_Bitacora_Decisiones_y_Backlog.md)).*
 
-### 7.4 Desarrollo de la idea de negocio, modelo SaaS y plan de avances (90 días)
-Para proyectar la sostenibilidad económica y organizacional exigida en el nivel Profesional, la solución técnica **TurnoSeguro** se estructura como una oferta **SaaS B2B** orientada inicialmente a dependencias universitarias, oficinas de atención local, IPS pequeñas y firmas de servicios profesionales que requieren asignación cero colisiones, cumplimiento de protección de datos (Ley 1581 de 2012) y auditoría verificable SHA-256 sin el costo de suites *enterprise*.
+### 7.4 Desarrollo de la idea de negocio en Salud y plan de avances (90 días)
+Para proyectar la sostenibilidad económica y organizacional exigida en el nivel Profesional, la solución técnica **TurnoSeguro Salud** se estructura como una oferta **SaaS B2B enfocada 100 % al sector Salud** (IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos independientes) que requieren asignación cero colisiones, cumplimiento de protección de datos en entorno de salud (Ley 1581 de 2012 y Decreto 1377 de 2013, sin almacenar diagnósticos clínicos en la agenda) y auditoría verificable SHA-256 sin el costo de suites hospitalarias *enterprise*.
 
-- **Estructura comercial propuesta (Proyección SaaS):** Plan Piloto/Académico (**\$0**, hasta 200 turnos/mes), Plan Estándar PYME (**\$49 USD/mes** por sede, hasta 3.000 turnos/mes y auditoría 90 días) y Plan Institucional Pro (**\$149 USD/mes**, hasta 5 sedes, retención 365 días, anclaje externo y soporte prioritario en v2.0).
-- **Economía unitaria y punto de equilibrio (*Proyección sujeta a validación comercial*):** Con un ARPU ponderado proyectado de **\$74 USD/mes**, margen bruto estimado del **85 %** (\$63 USD/cliente-mes) y costos operativos mensuales acotados de **\$750 USD/mes** en fase comercial, el punto de equilibrio operativo se sitúa en **12 clientes pagos activos** (alcanzable proyectadamente en el **Mes 9** en el escenario Base con 18 clientes al cierre del Año 1 y MRR estimado de \$1.282 USD).
-- **Estrategia de avances a 90 días (Producto + Negocio):**
-  1. **Mes 1 (Días 1–30):** Ejecutar Fase B de usabilidad (8–12 usuarios, SUS), realizar 10 entrevistas B2B con decisores usando el guion del Anexo E y empaquetar despliegue HTTPS (`BL-04`).
-  2. **Mes 2 (Días 31–60):** Operar 2–3 pilotos gratuitos de 30 días con versión `v1.1` (exportación/retención de auditoría y notificaciones *opt-in*) midiendo ahorro administrativo, incidencias y NPS.
+- **Estructura comercial propuesta (Proyección SaaS Salud):** Plan Consultorio Piloto (**\$0**, 1 consultorio, hasta 150 citas/mes), Plan Clínica Esencial (**\$49 USD/mes** por sede, hasta 5 especialidades y 2.500 citas/mes, auditoría 90 días y exportación) y Plan IPS Multi-Sede Pro (**\$149 USD/mes**, hasta 5 sedes, retención 365 días, anclaje *WORM* y PostgreSQL/Redis en `v2.0`).
+- **Economía unitaria y punto de equilibrio (*Proyección sujeta a validación comercial*):** Con inversión inicial esbelta estimada en **\$750 USD** (~\$3M COP), ARPU ponderado de **\$74 USD/mes**, margen bruto estimado del **85 %** (\$63 USD/cliente-mes) y OPEX mensual de \$350 USD (M1–M4) a \$750 USD (M5–M12), el punto de equilibrio operativo se alcanza con **12 IPS/consultorios pagos activos** (proyectado en el **Mes 9** en escenario Base: 18 clientes en M12, MRR \$1.282 USD, ingresos Año 1 \$7.526 USD vs. OPEX \$7.400 USD).
+- **Estrategia de avances a 90 días (Producto + Negocio Salud):**
+  1. **Mes 1 (Días 1–30):** Publicar Demo interactivo en GitHub Pages (`site/`), ejecutar Fase B de usabilidad con pacientes y auxiliares (8–12 usuarios, SUS), realizar 10 entrevistas B2B a directores de IPS/consultorios y empaquetar despliegue HTTPS (`BL-04`).
+  2. **Mes 2 (Días 31–60):** Operar 2–3 pilotos gratuitos de 30 días con versión `v1.1` (exportación/retención de auditoría y recordatorios *opt-in* para reducir *no-show*) midiendo ahorro operativo y NPS.
   3. **Mes 3 (Días 61–90):** Condicionar la inversión en escalamiento `v2.0` (PostgreSQL + Redis + multi-tenancy) al logro de conversión piloto -> suscripción o carta de intención ≥ **50 %**.
 
-*(El desarrollo integral —Business Model Canvas, análisis competitivo, escenarios financieros, guion de entrevistas B2B y marco legal— se presenta en el [Anexo E — Idea de Negocio y Viabilidad](Anexo_E_Idea_de_Negocio_y_Viabilidad.md)).*
+*(El desarrollo integral del proyecto y modelo de negocio Salud —Business Model Canvas, análisis competitivo en salud, inversión inicial, escenarios financieros, guion de entrevistas a IPS y guía del demo en GitHub Pages— se encuentra en [Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md](Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md)).*
 
 ---
 
@@ -289,7 +289,7 @@ Para proyectar la sostenibilidad económica y organizacional exigida en el nivel
 3. **Distinción rigurosa entre demostración, hipótesis y proyección:**
    - **Demostrado empíricamente:** Funcionamiento de la API/UI, 22/22 pruebas aprobadas, 90,25 % de cobertura real, rendimiento L1 (158,6 req/s, p95 = 264,55 ms), 0 sobreasignaciones en L2 y 100 % integridad/detección SHA-256.
    - **Hipótesis pendiente de validación humana:** Tasa de éxito sin apoyo y satisfacción SUS con usuarios reales en campo (Fase B).
-   - **Proyección estratégica y financiera:** Estimación de comportamiento tras migrar a PostgreSQL + Redis (`v2.0`), beneficios de notificaciones recordatorias (`BL-03`) y escenarios financieros SaaS a 12 meses, punto de equilibrio (12 clientes) y LTV/CAC del [Anexo E](Anexo_E_Idea_de_Negocio_y_Viabilidad.md).
+   - **Proyección estratégica y financiera:** Estimación de comportamiento tras migrar a PostgreSQL + Redis (`v2.0`), beneficios de recordatorios *opt-in* (`BL-03`) y escenarios financieros SaaS Salud a 12 meses, punto de equilibrio (12 IPS/consultorios) y LTV/CAC de [Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md](Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md).
 4. **Declaración de transparencia sobre uso asistido de IA:** En cumplimiento de la sección 9 del manual, se declara que se utilizaron herramientas de asistencia basadas en Inteligencia Artificial como apoyo en el diseño estructurado, generación de código base, automatización de pruebas y maquetación documental. Todo código fue ejecutado, depurado (incluyendo la corrección real de `INC-001`), validado mediante pruebas reproducibles en entorno local y revisado críticamente sin inventar fuentes bibliográficas ni fabricar resultados de sesiones con usuarios.
 
 ---

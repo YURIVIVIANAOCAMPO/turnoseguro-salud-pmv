@@ -8,11 +8,11 @@
 
 | Campo | Registro del estudiante |
 |---|---|
-| **Tema / título provisional** | TurnoSeguro PMV: Módulo web de asignación segura de turnos con autenticación, control atómico de concurrencia y auditoría criptográfica mínima |
+| **Tema / título provisional** | TurnoSeguro Salud PMV: Módulo web de asignación segura de citas médicas en IPS y consultorios con autenticación, control atómico de concurrencia y auditoría criptográfica mínima |
 | **Programa / Nivel / Modalidad** | Ingeniería de Software · Nivel Profesional · Producto Mínimo Viable (PMV) |
 | **Autor(es)** | `[Nombre(s) y Apellido(s) del Estudiante]` — Código/ID: `[Número de identificación]` |
 | **Institución / Facultad** | `[Nombre de la Institución Universitaria — Facultad / Escuela de Ingeniería]` |
-| **Problema / usuario u organización** | Usuarios solicitantes de servicios presenciales (atención al ciudadano, soporte TI, asesoría académica) y operadores administrativos que enfrentan colisiones de citas en horas pico, reservas no autenticadas y ausencia de trazabilidad verificable ante reclamos. |
+| **Problema / usuario u organización** | Pacientes, auxiliares de agenda y directores de IPS ambulatorias, consultorios y laboratorios clínicos que enfrentan sobreasignación de citas en horas pico, pérdidas de cupo por *no-show*, riesgos de protección de datos en salud (Ley 1581 de 2012) y ausencia de trazabilidad verificable ante reclamos. |
 | **Pregunta / hipótesis / objetivo** | **Objetivo:** Diseñar, construir y validar técnicamente un PMV de asignación segura de turnos que verifique uso del flujo extremo a extremo, rendimiento bajo concurrencia (0 sobreasignaciones, latencia p95 < 500 ms) y controles proporcionales de autenticación y auditoría íntegra SHA-256. |
 | **Producto final concreto** | Artefacto web ejecutable (`pmv_turnos/`, FastAPI + SQLite WAL + UI accesible WCAG 2.1 AA), repositorio Git con historial de iteraciones, batería automatizada de pruebas (funcionales, seguridad OWASP, accesibilidad y carga/concurrencia), evidencias fechadas, documento final y anexos. |
 | **Datos, fuentes y permisos necesarios** | Datos sintéticos de demostración local (sin PII real de terceros) para la Fase A técnica. Para la Fase B con participantes humanos se incluye formato de consentimiento informado y política de anonimización en el Anexo C. Fuentes técnicas normativas: OWASP, NIST SP 800-63B, W3C WCAG 2.1, ISO/IEC 25010 y literatura de Ingeniería de Software. |

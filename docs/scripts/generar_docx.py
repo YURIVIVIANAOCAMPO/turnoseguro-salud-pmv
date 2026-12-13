@@ -704,31 +704,31 @@ def build_docx() -> Path:
         col_widths_cm=[1.1, 1.5, 8.6, 1.4, 1.3, 1.2, 1.5],
     )
 
-    add_heading_2(doc, "7.2 Desarrollo de la idea de negocio SaaS y avances a 90 días (Proyección)")
+    add_heading_2(doc, "7.2 Desarrollo de la idea de negocio en Salud y avances a 90 días (Proyección)")
     add_body(
         doc,
-        "Como proyección de sostenibilidad organizacional del nivel Profesional, TurnoSeguro se plantea como un servicio SaaS B2B dirigido inicialmente a dependencias universitarias, oficinas de trámites locales, IPS pequeñas y firmas de servicios (beachhead market). Su diferenciador central combina control atómico cero colisiones, cumplimiento de protección de datos (Ley 1581 de 2012), accesibilidad WCAG 2.1 AA y auditoría criptográfica SHA-256 desde el plan base.",
+        "Como proyección de sostenibilidad organizacional del nivel Profesional, TurnoSeguro Salud se plantea como un servicio SaaS B2B dirigido 100 % al sector Salud: IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos independientes. Su diferenciador central combina control atómico cero colisiones, cumplimiento de protección de datos en entorno de salud (Ley 1581 de 2012, sin almacenar diagnósticos clínicos en la agenda), accesibilidad WCAG 2.1 AA para adultos mayores y auditoría criptográfica SHA-256 desde el plan base.",
     )
     add_styled_table(
         doc,
-        ["Plan SaaS propuesto", "Precio/mes", "Capacidad y alcance", "Segmento objetivo"],
+        ["Plan SaaS Salud", "Precio/mes", "Capacidad y alcance", "Segmento objetivo"],
         [
-            ["Piloto / Académico", "$0 USD", "1 sede · hasta 200 turnos/mes · auditoría 30 días", "Validación inicial y pilotos de 30 días"],
-            ["Estándar PYME", "$49 USD (~$196k COP)", "1 sede · hasta 3.000 turnos/mes · 5 operadores · auditoría 90 d + exportación", "Oficinas universitarias, consultorios, notarías y PYMEs"],
-            ["Institucional Pro", "$149 USD (~$596k COP)", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)", "Instituciones multicampus, IPS medianas y entidades locales"],
+            ["Consultorio Piloto", "$0 USD", "1 consultorio · hasta 150 citas/mes · auditoría 30 días", "Validación inicial y pilotos de 30 días"],
+            ["Clínica Esencial", "$49 USD (~$196k COP)", "1 sede · hasta 5 especialidades · 2.500 citas/mes · auditoría 90 d + exportación", "Consultorios médicos/odontológicos y laboratorios"],
+            ["IPS Multi-Sede Pro", "$149 USD (~$596k COP)", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)", "IPS ambulatorias y centros clínicos multi-sede"],
         ],
         col_widths_cm=[3.2, 3.2, 6.2, 4.0],
     )
     p_img3 = doc.add_paragraph()
     p_img3.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img3.add_run().add_picture(str(biz_img), width=Inches(6.2))
-    p_cap3 = doc.add_paragraph("Figura 3. Proyección financiera SaaS a 12 meses (MRR vs. OPEX, equilibrio operativo en 12 clientes / Mes 9 escenario Base). Nota: estimación proyectada sujeta a validación comercial en v1.1 (Anexo E).")
+    p_cap3 = doc.add_paragraph("Figura 3. Proyección financiera SaaS Salud a 12 meses (MRR vs. OPEX, equilibrio operativo en 12 IPS/consultorios / Mes 9 escenario Base). Nota: estimación proyectada sujeta a validación comercial en v1.1.")
     p_cap3.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap3.runs[0].font.size = Pt(8.8)
     p_cap3.runs[0].italic = True
     p_cap3.runs[0].font.color.rgb = MUTED
 
-    add_bullet(doc, "Avances inmediatos (90 días): ", "Mes 1: piloto UX Fase B (8–12 usuarios) + 10 entrevistas B2B + despliegue HTTPS; Mes 2: 2–3 pilotos reales de 30 días (v1.1 con exportación y notificaciones opt-in); Mes 3: decisión Go/No-Go comercial hacia v2.0 (PostgreSQL + Redis) condicionada a conversión ≥ 50% (ver detalle completo en Anexo E y Plan_de_Negocio_y_Avances_TurnoSeguro.docx).")
+    add_bullet(doc, "Avances inmediatos (90 días): ", "Mes 1: demo público en GitHub Pages (site/) + piloto UX Fase B (8–12 pacientes/auxiliares) + 10 entrevistas a directores de IPS + despliegue HTTPS; Mes 2: 2–3 pilotos reales de 30 días (v1.1 con exportación y recordatorios opt-in anti no-show); Mes 3: decisión Go/No-Go comercial hacia v2.0 (PostgreSQL + Redis) condicionada a conversión ≥ 50% (ver detalle en Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx).")
 
     # --- 8. VERIFICACIÓN, FICHA Y ÉTICA ---
     add_heading_1(doc, "8. Verificación antes de presentar y consideraciones éticas")
@@ -788,9 +788,10 @@ def build_docx() -> Path:
             ["Anexo B", "docs/Anexo_B_Arquitectura_y_Manual_de_Uso.md", "Contraste de alternativas, diagrama de arquitectura, gobierno de datos y manual breve de uso."],
             ["Anexo C", "docs/Anexo_C_Protocolo_Validacion_y_Casos_Prueba.md", "Casos de prueba fechados (Fase A) y protocolo + consentimiento para usuarios humanos (Fase B)."],
             ["Anexo D", "docs/Anexo_D_Bitacora_Decisiones_y_Backlog.md", "Registro de decisiones ADRs, decisión de iteración y backlog priorizado v1.1 / v2.0."],
-            ["Anexo E", "docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md", "Desarrollo de la idea de negocio SaaS, Business Model Canvas, análisis competitivo, finanzas y plan de avances 90 días."],
-            ["Plan de Negocio", "entrega/Plan_de_Negocio_y_Avances_TurnoSeguro.docx", "Entregable ejecutivo independiente de Idea de Negocio, modelo SaaS y plan de avances."],
-            ["Software PMV", "pmv_turnos/", "Aplicación ejecutable FastAPI + SQLite WAL + UI WCAG 2.1 AA + suite de pruebas."],
+            ["Proyecto y Negocio Salud", "docs/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md", "Desarrollo profundo del proyecto TurnoSeguro Salud, modelo SaaS, inversión inicial, finanzas y plan de avances 90 días."],
+            ["Word Proyecto Salud", "entrega/Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx", "Entregable Word independiente de explicación del proyecto, idea de negocio Salud y guía del demo."],
+            ["Demo GitHub Pages", "site/ + .github/workflows/deploy-pages.yml", "Aplicación web 100 % interactiva lista para publicar en GitHub Pages con Web Crypto SHA-256."],
+            ["Software PMV Backend", "pmv_turnos/", "Aplicación ejecutable FastAPI + SQLite WAL + UI WCAG 2.1 AA + suite de pruebas."],
             ["Evidencias", "evidencias/", "Reportes JSON/TXT de pruebas, cobertura, carga L1/L2, incidencias, gráficos e historial Git."],
         ],
         col_widths_cm=[3.0, 6.2, 7.4],
@@ -802,8 +803,8 @@ def build_docx() -> Path:
     return out_docx
 
 
-def build_business_plan_docx(biz_img: Path) -> Path:
-    """Genera el documento Word ejecutivo independiente de Idea de Negocio y Plan de Avances."""
+def build_salud_business_docx(biz_img: Path) -> Path:
+    """Genera el documento Word completo del Proyecto e Idea de Negocio en Sector Salud."""
     doc = Document()
     for sec in doc.sections:
         sec.top_margin = Cm(2.1)
@@ -814,14 +815,14 @@ def build_business_plan_docx(biz_img: Path) -> Path:
 
         hdr = sec.header.paragraphs[0]
         hdr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        rh = hdr.add_run("TURNOSEGURO SaaS · IDEA DE NEGOCIO, VIABILIDAD Y PLAN DE AVANCES (NIVEL PROFESIONAL)")
+        rh = hdr.add_run("TURNOSEGURO SALUD · PROYECTO, IDEA DE NEGOCIO SaaS Y DEMO GITHUB PAGES (NIVEL PROFESIONAL)")
         rh.font.name = "Calibri"
         rh.font.size = Pt(8.5)
         rh.font.color.rgb = MUTED
 
         ftr = sec.footer.paragraphs[0]
         ftr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        rf1 = ftr.add_run("Anexo E — Plan de Negocio y Avances TurnoSeguro · Página ")
+        rf1 = ftr.add_run("Desarrollo del Proyecto e Idea de Negocio — TurnoSeguro Salud · Página ")
         rf1.font.name = "Calibri"
         rf1.font.size = Pt(8.5)
         rf1.font.color.rgb = MUTED
@@ -831,19 +832,19 @@ def build_business_plan_docx(biz_img: Path) -> Path:
         rf_pg.font.color.rgb = MUTED
         add_page_number_to_run(rf_pg)
 
-    # Portada compacta ejecutiva
+    # Portada
     banner = doc.add_table(rows=1, cols=1)
     banner.alignment = WD_TABLE_ALIGNMENT.CENTER
     bc = banner.cell(0, 0)
     set_cell_shading(bc, HEX_NAVY)
     set_cell_margins(bc, top=200, bottom=200, left=200, right=200)
     bp = bc.paragraphs[0]
-    r1 = bp.add_run("AVANCE ESTRATÉGICO Y COMERCIAL  |  INGENIERÍA DE SOFTWARE — NIVEL PROFESIONAL\n")
+    r1 = bp.add_run("INGENIERÍA DE SOFTWARE — NIVEL PROFESIONAL  |  SECTOR SALUD\n")
     r1.bold = True
     r1.font.name = "Calibri"
     r1.font.size = Pt(9.5)
     r1.font.color.rgb = RGBColor(219, 234, 254)
-    r2 = bp.add_run("Idea de Negocio, Modelo SaaS y Plan de Avances: TurnoSeguro")
+    r2 = bp.add_run("Desarrollo del Proyecto e Idea de Negocio: TurnoSeguro Salud")
     r2.bold = True
     r2.font.name = "Calibri"
     r2.font.size = Pt(19)
@@ -852,71 +853,85 @@ def build_business_plan_docx(biz_img: Path) -> Path:
     p_sub = doc.add_paragraph()
     p_sub.paragraph_format.space_before = Pt(10)
     p_sub.paragraph_format.space_after = Pt(12)
-    rs = p_sub.add_run("Evolución empresarial del Producto Mínimo Viable TurnoSeguro v1.0 hacia una plataforma B2B de asignación segura de turnos, privacidad por diseño y auditoría verificable SHA-256.")
+    rs = p_sub.add_run("Plataforma SaaS de asignación segura de citas médicas para IPS ambulatorias, consultorios y laboratorios clínicos: control anti-colisión ACID, privacidad por diseño (Ley 1581), accesibilidad WCAG 2.1 AA, auditoría SHA-256 y demo interactiva en GitHub Pages.")
     rs.italic = True
     rs.font.name = "Calibri"
-    rs.font.size = Pt(11)
+    rs.font.size = Pt(10.8)
     rs.font.color.rgb = ACCENT
 
     add_callout(
         doc,
         "DISTINCIÓN METODOLÓGICA Y ÉTICA:",
-        "Las capacidades técnicas del núcleo (0 sobreasignaciones en L2, 158,6 req/s, p95 = 264,55 ms, 22/22 pruebas, integridad SHA-256) están demostradas en el PMV v1.0. Las tarifas, proyecciones de clientes, punto de equilibrio y economía unitaria presentados a continuación son estimaciones e hipótesis comerciales sujetas a validación en campo (Fase B / pilotos v1.1).",
+        "Las capacidades técnicas del PMV v1.0 (0 sobreasignaciones en L2, 158,6 req/s, p95 = 264,55 ms, 22/22 pruebas, 90,25% cobertura e integridad SHA-256) están verificadas en ejecución real. Los precios SaaS, la inversión inicial, los escenarios a 12 meses y la economía unitaria son proyecciones sujetas a validación comercial en pilotos reales (v1.1).",
     )
 
-    add_heading_1(doc, "1. Oportunidad de mercado y propuesta de valor")
+    add_heading_1(doc, "1. ¿Qué es el proyecto TurnoSeguro Salud?")
     add_body(
         doc,
-        "Miles de dependencias universitarias, oficinas de trámites locales, IPS pequeñas, consultorios y firmas de servicios en Colombia y Latinoamérica operan sus agendas con herramientas informales (Excel, WhatsApp, formularios abiertos) expuestas a sobreasignaciones, reclamos sin respaldo y riesgos frente a la Ley 1581 de 2012, mientras las suites corporativas de gestión de filas resultan costosas y lentas de implementar. TurnoSeguro captura el segmento intermedio desatendido ofreciendo despliegue web rápido, precio SaaS predecible y garantías de ingeniería profesional.",
+        "TurnoSeguro Salud es una plataforma web diseñada para resolver la asignación, cancelación y trazabilidad segura de citas médicas en IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos. El proyecto se entrega en una arquitectura dual coherente: (1) un Demo Web 100 % interactivo en site/ listo para GitHub Pages (con Web Crypto API SHA-256 real en el navegador, simulador de carrera crítica de 20 pacientes y calculadora SaaS) y (2) el backend profesional completo en pmv_turnos/ (FastAPI + SQLite WAL + 22 pruebas automatizadas).",
     )
+    add_bullet(doc, "Problema en Salud: ", "Sobreasignación de consultorios por gestión en WhatsApp/Excel, pérdida de cupos por ausentismo (no-show), exposición legal en el manejo de datos sensibles de salud (Ley 1581 de 2012), carencia de evidencia auditable ante reclamos PQRSD y barreras de accesibilidad para adultos mayores.")
+    add_bullet(doc, "Delimitación explícita (Out-of-Scope): ", "TurnoSeguro Salud no sustituye la Historia Clínica Electrónica (HCE), RIPS ni facturación EPS; por privacidad por diseño jamás solicita ni almacena diagnósticos clínicos en la agenda.")
+
+    add_heading_1(doc, "2. Usuarios, propuesta de valor y diferenciación en Salud")
     add_styled_table(
         doc,
-        ["Atributo diferenciador", "Gestión informal (Excel/WhatsApp)", "Agendas genéricas (Calendly/Bookings)", "Suites Enterprise (Qmatic/ACF)", "TurnoSeguro SaaS"],
+        ["Perfil en Salud", "Dolor actual", "Beneficio entregado por TurnoSeguro Salud"],
         [
-            ["Cero colisiones ACID en ráfagas", "Nulo", "Individual", "Muy alto", "Verificado (0 colisiones L2)"],
-            ["Auditoría criptográfica SHA-256", "No", "No (logs planos)", "Solo planes altos", "Nativa desde plan base"],
-            ["Privacidad por diseño (Ley 1581)", "Riesgo alto", "Estándar genérico", "Requiere consultoría", "Nativa (PII enmascarado + consent.)"],
-            ["Accesibilidad WCAG 2.1 AA (ES)", "Baja", "Media–Alta", "Variable", "Verificada (TA-01..TA-03)"],
-            ["Precio mensual estimado/sede", "$0 (alto costo oculto)", "$10–$20/usuario", "$300–$1.500+ USD", "$0 piloto · $49 · $149 USD"],
+            ["Paciente / Cuidador", "Llamadas sin respuesta, citas duplicadas, dificultad para cancelar.", "Reserva autónoma en < 2 min, código único TS-SALUD-*, cancelación 1 clic y diseño accesible WCAG 2.1 AA."],
+            ["Auxiliar de agenda IPS", "Saturación de WhatsApp, reprogramaciones manuales y quejas sin soporte.", "Bloqueo automático anti-colisión, liberación instantánea de cupos y menor carga telefónica."],
+            ["Director Clínico / Calidad", "Riesgo regulatorio Ley 1581, pérdidas por no-show y falta de trazabilidad.", "Minimización de PII (sin diagnósticos), métricas en tiempo real y bitácora criptográfica SHA-256."],
         ],
-        col_widths_cm=[3.6, 2.8, 3.2, 3.2, 4.0],
+        col_widths_cm=[3.5, 5.8, 7.5],
     )
-
-    add_heading_1(doc, "2. Segmentos objetivo y Business Model Canvas")
-    add_bullet(doc, "Beachhead Market (Meses 1–6): ", "Dependencias universitarias (registro, bienestar, asesorías, soporte TI) y centros locales de trámites, por su alta sensibilidad a picos de demanda, accesibilidad y auditoría.")
-    add_bullet(doc, "Segmento de expansión (Meses 6–12): ", "IPS pequeñas, laboratorios, consultorios odontológicos/médicos y firmas jurídicas o contables que requieren cumplimiento de datos personales y reducción de reprocesos.")
-
     add_styled_table(
         doc,
-        ["Bloque del Canvas", "Definición operativa para TurnoSeguro"],
+        ["Criterio competitivo", "WhatsApp / Excel", "Agendas genéricas (Calendly)", "Directorios (Doctoralia)", "HIS Hospitalario", "TurnoSeguro Salud"],
         [
-            ["1. Segmentos de clientes", "B2B institucional/educativo (beachhead) + IPS pequeñas y servicios profesionales en Colombia/LATAM."],
-            ["2. Propuesta de valor", "Asignación cero colisiones (ACID), auditoría verificable SHA-256, privacidad Ley 1581 y accesibilidad WCAG 2.1 AA sin hardware."],
-            ["3. Canales", "Pilotos directos de 30 días, demos interactivas web, alianzas con consultores TI/calidad y referidos institucionales."],
-            ["4. Relación con clientes", "Onboarding asistido en piloto, autoservicio documentado y soporte por ticket con SLA según plan."],
-            ["5. Fuentes de ingresos", "Suscripción SaaS mensual/anual ($0 Piloto · $49 Estándar · $149 Institucional Pro) + setup opcional."],
-            ["6. Recursos clave", "Código PMV FastAPI + motor ACID + auditoría SHA-256 + suite automatizada (90,25% cobertura) + equipo de Ingeniería."],
-            ["7. Actividades clave", "Ejecución piloto Fase B, endurecimiento HTTPS v1.1, migración PostgreSQL/Redis v2.0 y captación B2B."],
-            ["8. Socios clave", "Proveedores cloud gestionados, pasarela correo transaccional opt-in, incubadoras universitarias y consultores legales/TI."],
-            ["9. Estructura de costos", "OPEX esbelto: $350 USD/mes en fase piloto (M1–M4) y $750 USD/mes en operación comercial (M5–M12)."],
+            ["Cero colisiones ACID", "Muy bajo", "Medio–Alto", "Alto", "Alto", "Alto (verificado)"],
+            ["Auditoría SHA-256 nativa", "No", "No", "No", "Solo enterprise", "Sí, desde plan base"],
+            ["Privacidad Ley 1581 (sin dx)", "Riesgo alto", "Genérica", "Datos en tercero", "Con consultoría", "Nativa por diseño"],
+            ["Accesibilidad adulto mayor", "Baja", "Media", "Media", "Baja", "WCAG 2.1 AA"],
+            ["Costo mensual / sede", "$0 (alto reproceso)", "$12–$20/médico", "$60–$150+/médico", "$400–$2.000+", "$0 · $49 · $149 USD"],
         ],
-        col_widths_cm=[4.2, 12.6],
+        col_widths_cm=[3.3, 2.3, 2.7, 2.7, 2.7, 3.1],
     )
 
-    add_heading_1(doc, "3. Modelo de ingresos, economía unitaria y proyección a 12 meses")
+    add_heading_1(doc, "3. Modelo de negocio SaaS (Business Model Canvas — Sector Salud)")
     add_styled_table(
         doc,
-        ["Plan SaaS", "Precio USD/mes", "Referencia COP/mes", "Alcance principal"],
+        ["Bloque del Canvas", "Definición concreta para TurnoSeguro Salud"],
         [
-            ["Piloto / Académico", "$0", "$0", "1 sede · hasta 200 turnos/mes · auditoría 30 días · 1 admin."],
-            ["Estándar PYME", "$49", "$196.000", "1 sede · hasta 3.000 turnos/mes · 5 operadores · auditoría 90 d + CSV/JSON + correo opt-in."],
-            ["Institucional Pro", "$149", "$596.000", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis dedicado + SLA (v2.0)."],
+            ["1. Segmentos de clientes", "Oleada 1 (beachhead): consultorios médicos/odontológicos, laboratorios clínicos independientes y servicios de salud universitarios. Oleada 2: IPS ambulatorias (1–5 sedes)."],
+            ["2. Propuesta de valor", "Agendamiento médico web cero colisiones, accesible para adultos mayores, privacidad Ley 1581 y auditoría criptográfica SHA-256 en un día sin software hospitalario costoso."],
+            ["3. Canales", "Demo público en GitHub Pages, pilotos gratuitos de 30 días, ventas locales B2B, asociaciones médicas/odontológicas y consultores de habilitación (Res. 3100)."],
+            ["4. Relación con clientes", "Onboarding asistido (< 2 horas), manual breve en español y soporte técnico por ticket con SLA."],
+            ["5. Fuentes de ingresos", "Suscripción SaaS mensual/anual por sede ($0 Piloto · $49 Clínica Esencial · $149 IPS Multi-Sede Pro) + setup opcional multi-sede."],
+            ["6. Recursos clave", "Núcleo PMV FastAPI + motor ACID + auditoría SHA-256 + UI WCAG 2.1 AA + demo GitHub Pages + suite de pruebas (90,25% cobertura)."],
+            ["7. Actividades clave", "Piloto UX Fase B, endurecimiento HTTPS v1.1, recordatorios opt-in anti no-show, migración multi-tenant v2.0 y captación B2B."],
+            ["8. Socios clave", "Proveedores cloud cifrados, mensajería transaccional oficial (correo/WhatsApp Business opt-in), consultores de calidad en salud."],
+            ["9. Estructura de costos", "CAPEX arranque esbelto $750 USD (~$3M COP); OPEX $350 USD/mes (M1–M4) y $750 USD/mes (M5–M12)."],
+        ],
+        col_widths_cm=[4.1, 12.7],
+    )
+
+    add_heading_1(doc, "4. Precios SaaS, inversión inicial y proyección financiera (12 meses)")
+    add_styled_table(
+        doc,
+        ["Plan SaaS Salud", "Precio USD/mes", "Referencia COP/mes", "Alcance incluido para la IPS / Consultorio"],
+        [
+            ["Consultorio Piloto", "$0", "$0", "1 profesional/consultorio · hasta 150 citas/mes · auditoría 30 días · 1 admin (pilotos 30 días)."],
+            ["Clínica Esencial", "$49", "$196.000", "1 sede · hasta 5 especialidades · 2.500 citas/mes · 5 auxiliares · auditoría 90 d + CSV/JSON + correo opt-in."],
+            ["IPS Multi-Sede Pro", "$149", "$596.000", "Hasta 5 sedes · citas ilimitadas (uso justo) · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)."],
         ],
         col_widths_cm=[3.2, 2.5, 3.0, 8.1],
     )
+    add_bullet(doc, "Inversión inicial estimada (CAPEX Año 0): ", "$750 USD (~$3.000.000 COP): dominio/TLS ($60), revisión legal Ley 1581 y DPA ($300), material comercial/pauta piloto ($240) y reserva cloud 3 meses ($150).")
+    add_bullet(doc, "Economía unitaria proyectada (Hipótesis): ", "ARPU ponderado $74 USD/mes (75% Esencial / 25% Pro) · Margen bruto ~85% ($63 USD/mes) · Equilibrio operativo = 12 IPS/consultorios pagos · CAC objetivo ≤ $220 USD (payback ~3,5 meses) · LTV estimado $1.575 USD (LTV/CAC ≈ 7,1x).")
+
     add_styled_table(
         doc,
-        ["Escenario (Año 1)", "Clientes M12", "MRR M12", "Ingresos Año 1", "OPEX Año 1", "Resultado Año 1", "Mes equilibrio"],
+        ["Escenario (Año 1)", "IPS/Cons. M12", "MRR M12", "Ingresos Año 1", "OPEX Año 1", "Resultado Año 1", "Mes equilibrio"],
         [
             ["Conservador", "10 clientes", "$690 USD", "$3.830 USD", "$7.400 USD", "-$3.570 USD", "Mes 13–14"],
             ["Base (Objetivo)", "18 clientes", "$1.282 USD", "$7.526 USD", "$7.400 USD", "+$126 USD", "Mes 9"],
@@ -924,39 +939,37 @@ def build_business_plan_docx(biz_img: Path) -> Path:
         ],
         col_widths_cm=[2.6, 2.2, 2.2, 2.5, 2.3, 2.6, 2.4],
     )
-    add_bullet(doc, "Economía unitaria proyectada (Hipótesis): ", "ARPU ponderado $74 USD/mes (75% Estándar / 25% Pro) · Margen bruto ~85% ($63 USD/mes) · Punto de equilibrio fase comercial = 12 clientes pagos · CAC objetivo ≤ $220 USD (payback ~3,5 meses) · LTV estimado $1.575 USD (LTV/CAC ≈ 7,1x).")
 
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img.add_run().add_picture(str(biz_img), width=Inches(6.3))
-    p_cap = doc.add_paragraph("Figura 1. Proyección comparativa de Ingreso Mensual Recurrente (MRR) frente a OPEX mensual en tres escenarios a 12 meses. Fuente: elaboración propia con supuestos explícitos del Anexo E.")
+    p_cap = doc.add_paragraph("Figura 1. Proyección SaaS Salud a 12 meses: MRR frente a OPEX mensual en tres escenarios (equilibrio en 12 clientes / Mes 9 escenario Base). Estimación sujeta a validación comercial.")
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap.runs[0].font.size = Pt(8.8)
     p_cap.runs[0].italic = True
     p_cap.runs[0].font.color.rgb = MUTED
 
-    add_heading_1(doc, "4. Estrategia Go-To-Market, marco legal y plan de avances (90 días)")
+    add_heading_1(doc, "5. Plan de avances a 90 días y guía del Demo en GitHub Pages")
     add_styled_table(
         doc,
-        ["Horizonte", "Avances técnicos (Producto)", "Avances de negocio (Mercado)", "Hito verificable"],
+        ["Horizonte", "Avances de Producto (Ingeniería)", "Avances de Negocio (Sector Salud)", "Criterio de paso"],
         [
-            ["Mes 1 (Días 1–30)", "Piloto UX Fase B (BL-01) + empaquetado Docker y proxy TLS HTTPS (BL-04).", "10 entrevistas B2B (guion Anexo E.7), validación de precios y captación de 2–3 pilotos.", "Reporte SUS real + Informe entrevistas B2B + 2 acuerdos piloto."],
-            ["Mes 2 (Días 31–60)", "Exportación firmada de auditoría + purga 90 d (BL-02) y correo opt-in (BL-03).", "Operación de 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo y NPS.", "Versión v1.1 en piloto real + tablero de adopción en campo."],
-            ["Mes 3 (Días 61–90)", "Migración PostgreSQL + Redis multi-tenant (BL-05/06) solo si se valida tracción.", "Conversión ≥ 50% de pilotos a suscripción o carta de intención (LOI) + DPA Ley 1581.", "Decisión Go/No-Go a v2.0 + primeros ingresos recurrentes (MRR)."],
+            ["Mes 1 (Días 1–30)", "Publicar demo en GitHub Pages (site/) + Fase B usabilidad (8–12 pacientes/auxiliares) + Docker/HTTPS (v1.1).", "10 entrevistas B2B a directores de IPS y consultorios; reclutar 2–3 sedes piloto.", "SUS ≥ 75 + ≥ 2 acuerdos de piloto firmados."],
+            ["Mes 2 (Días 31–60)", "Exportación firmada de auditoría + purga 90 d (BL-02) y recordatorios correo opt-in anti no-show (BL-03).", "Operar 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo, colisiones y NPS.", "0 colisiones en campo + NPS operativo ≥ +40."],
+            ["Mes 3 (Días 61–90)", "Migración PostgreSQL + Redis multi-tenant (v2.0) solo si se valida conversión real.", "Convertir ≥ 50% de pilotos a plan pago o carta de intención (LOI) + firma de DPA Ley 1581.", "Decisión Go/No-Go a v2.0 + primeros ingresos MRR."],
         ],
-        col_widths_cm=[2.6, 4.9, 5.1, 4.2],
+        col_widths_cm=[2.6, 5.0, 5.0, 4.2],
     )
-    add_bullet(doc, "Cumplimiento legal y propiedad intelectual: ", "Alineado a la Ley Estatutaria 1581 de 2012 y Decreto 1377 de 2013 (cliente como Responsable, TurnoSeguro como Encargado mediante DPA). Base académica v1.0 bajo licencia MIT; módulos SaaS multi-tenant bajo modelo open-core/comercial respetando licencias permisivas de dependencias.")
-    add_bullet(doc, "Instrumento de validación B2B listo: ", "El guion completo de 6 preguntas para entrevistas de descubrimiento comercial y validación de precio se encuentra en docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md (sección E.7).")
+    add_bullet(doc, "Qué demuestra el Demo público en GitHub Pages (site/): ", "(1) Portal de citas con acceso rápido Paciente/Admin IPS y 5 especialidades médicas; (2) Simulador interactivo de carrera crítica de 20 pacientes simultáneos sobre 1 franja; (3) Auditoría SHA-256 real (Web Crypto API) con botón de simulación de alteración maliciosa (TS-09); (4) Presentación interactiva de negocio con calculadora de punto de equilibrio y tablero de evidencias del backend.")
 
     ENTREGA_DIR.mkdir(parents=True, exist_ok=True)
-    out_biz = ENTREGA_DIR / "Plan_de_Negocio_y_Avances_TurnoSeguro.docx"
+    out_biz = ENTREGA_DIR / "Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx"
     doc.save(str(out_biz))
     return out_biz
 
 
 if __name__ == "__main__":
     output = build_docx()
-    biz_output = build_business_plan_docx(GRAFICOS_DIR / "grafico_proyeccion_negocio.png")
+    biz_output = build_salud_business_docx(GRAFICOS_DIR / "grafico_proyeccion_negocio.png")
     print(f"Documento Word principal generado en: {output}")
-    print(f"Documento Word de Idea de Negocio generado en: {biz_output}")
+    print(f"Documento Word de Proyecto e Idea de Negocio Salud generado en: {biz_output}")
