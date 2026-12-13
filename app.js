@@ -543,6 +543,10 @@ function renderSecurityView() {
   }
 }
 
+function formatCOP(amount) {
+  return `$${Math.round(amount).toLocaleString("es-CO")} COP`;
+}
+
 function renderCalculator() {
   const nEsencial = Number(els.calcEsencial.value);
   const nPro = Number(els.calcPro.value);
@@ -550,26 +554,25 @@ function renderCalculator() {
   els.calcProVal.textContent = String(nPro);
 
   const totalClients = nEsencial + nPro;
-  const mrr = nEsencial * 49 + nPro * 149;
-  const annual = mrr * 12;
-  const grossMargin = Math.round(mrr * 0.85);
-  const opex = 750;
-  const netMonth = grossMargin - opex;
-  const copMrr = mrr * 4000;
-  const pctBe = Math.min(100, Math.round((grossMargin / opex) * 100));
+  const imr = nEsencial * 199000 + nPro * 599000;
+  const annual = imr * 12;
+  const grossMargin = Math.round(imr * 0.85);
+  const gastosOp = 3000000;
+  const netMonth = grossMargin - gastosOp;
+  const pctBe = Math.min(100, Math.round((grossMargin / gastosOp) * 100));
 
   els.calcBeFill.style.width = `${pctBe}%`;
-  els.calcBeFill.style.backgroundColor = grossMargin >= opex ? "#135d2b" : "#b84a00";
+  els.calcBeFill.style.backgroundColor = grossMargin >= gastosOp ? "#135d2b" : "#b84a00";
   els.calcBeStatus.textContent =
-    grossMargin >= opex
-      ? `Equilibrio superado (${pctBe}% · +$${netMonth} USD/mes)`
-      : `${pctBe}% cubierto (faltan $${opex - grossMargin} USD de margen)`;
+    grossMargin >= gastosOp
+      ? `Equilibrio superado (${pctBe}% · +${formatCOP(netMonth)}/mes)`
+      : `${pctBe}% cubierto (faltan ${formatCOP(gastosOp - grossMargin)} de margen)`;
 
   els.calcOutput.replaceChildren();
   const items = [
-    ["MRR proyectado", `$${mrr.toLocaleString("es-CO")} USD (~$${Math.round(copMrr / 1000).toLocaleString("es-CO")}k COP)`],
-    ["Ingreso anualizado", `$${annual.toLocaleString("es-CO")} USD`],
-    ["Margen bruto (~85%)", `$${grossMargin.toLocaleString("es-CO")} USD / mes`],
+    ["Ingreso mensual proyectado", formatCOP(imr)],
+    ["Ingreso anualizado", formatCOP(annual)],
+    ["Margen bruto estimado (~85%)", `${formatCOP(grossMargin)} / mes`],
     ["Total clientes pagos", `${totalClients} IPS / consultorios`],
   ];
   for (const [label, val] of items) {
