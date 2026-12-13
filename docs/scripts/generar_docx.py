@@ -167,7 +167,7 @@ def generate_coverage_chart(cov_data: dict, out_path: Path) -> None:
 
 
 def generate_business_projection_chart(out_path: Path) -> None:
-    """Genera gráfico de proyección MRR (Escenarios Conservador/Base/Optimista) vs. OPEX a 12 meses."""
+    """Genera gráfico de proyección en pesos colombianos (millones de COP/mes) a 12 meses."""
     W, H = 1200, 620
     img = Image.new("RGB", (W, H), "#FFFFFF")
     draw = ImageDraw.Draw(img)
@@ -178,25 +178,27 @@ def generate_business_projection_chart(out_path: Path) -> None:
     f_val = load_font(14, bold=True)
     f_axis = load_font(15)
 
-    draw.text((60, 24), "Proyección SaaS a 12 meses: Ingreso Mensual Recurrente (MRR) vs. OPEX", fill="#0F2C59", font=f_title)
-    draw.text((60, 58), "PROYECCIÓN SUJETA A VALIDACIÓN COMERCIAL (USD/mes · ARPU ponderado $74 · Punto de equilibrio fase comercial: 12 clientes / Mes 9 escenario Base)", fill="#4A5568", font=f_sub)
+    draw.text((60, 24), "Proyección financiera a 12 meses en Colombia: Ingreso Mensual (COP) vs. Gastos Operativos", fill="#0F2C59", font=f_title)
+    draw.text((60, 58), "PROYECCIÓN SUJETA A VALIDACIÓN COMERCIAL (Millones de COP/mes · ARPU $299.000 · Equilibrio: 12 IPS/consultorios en Mes 9)", fill="#4A5568", font=f_sub)
 
     months = [f"M{m}" for m in range(1, 13)]
-    # Series mensuales exactas (USD) cuya suma coincide exactamente con la tabla del Anexo E
-    mrr_cons = [0, 49, 98, 147, 196, 245, 343, 392, 490, 540, 640, 690]
-    mrr_base = [49, 147, 245, 343, 441, 539, 637, 735, 888, 1036, 1184, 1282]
-    mrr_opt = [98, 196, 343, 490, 686, 888, 1134, 1380, 1578, 1776, 1974, 2172]
-    opex = [350, 350, 350, 350, 750, 750, 750, 750, 750, 750, 750, 750]
+    # Valores en millones de COP (coinciden exactamente al peso con el documento)
+    imr_cons = [0.000, 0.199, 0.398, 0.597, 0.796, 0.995, 1.393, 1.592, 1.990, 2.191, 2.591, 2.790]
+    imr_base = [0.199, 0.597, 0.995, 1.393, 1.791, 2.189, 2.587, 2.985, 3.588, 4.186, 4.784, 5.182]
+    imr_opt = [0.398, 0.796, 1.393, 1.990, 2.786, 3.588, 4.584, 5.580, 6.378, 7.176, 7.974, 8.772]
+    gastos = [1.400, 1.400, 1.400, 1.400, 3.000, 3.000, 3.000, 3.000, 3.000, 3.000, 3.000, 3.000]
 
-    left, top, right, bottom = 95, 115, 1130, 505
-    max_y = 2400.0
+    left, top, right, bottom = 105, 115, 1125, 505
+    max_y = 9.6
     chart_w = right - left
     chart_h = bottom - top
 
-    for val in [0, 400, 800, 1200, 1600, 2000, 2400]:
+    for val in [0, 2, 4, 6, 8]:
         y = int(bottom - (val / max_y) * chart_h)
         draw.line([(left, y), (right, y)], fill="#E2E8F0", width=1)
-        draw.text((25, y - 10), f"${val}", fill="#4A5568", font=f_axis)
+        draw.text((20, y - 10), f"${val}M", fill="#4A5568", font=f_axis)
+
+    draw.text((20, top - 14), "COP", fill="#4A5568", font=f_lbl)
 
     def pts(series):
         out = []
@@ -206,20 +208,18 @@ def generate_business_projection_chart(out_path: Path) -> None:
             out.append((x, y))
         return out
 
-    # Etiquetas eje X
     for idx, m_lbl in enumerate(months):
         x = int(left + (idx / 11.0) * chart_w)
         draw.line([(x, bottom), (x, bottom + 6)], fill="#94A3B8", width=1)
         draw.text((x - 12, bottom + 12), m_lbl, fill="#1A202C", font=f_lbl)
 
-    p_opex = pts(opex)
-    p_cons = pts(mrr_cons)
-    p_base = pts(mrr_base)
-    p_opt = pts(mrr_opt)
+    p_gastos = pts(gastos)
+    p_cons = pts(imr_cons)
+    p_base = pts(imr_base)
+    p_opt = pts(imr_opt)
 
-    # Dibujar líneas y nodos
     for series_pts, color, width in [
-        (p_opex, "#B84A00", 4),
+        (p_gastos, "#B84A00", 4),
         (p_cons, "#64748B", 3),
         (p_base, "#0F2C59", 5),
         (p_opt, "#135D2B", 4),
@@ -229,29 +229,26 @@ def generate_business_projection_chart(out_path: Path) -> None:
             r = 5 if width >= 4 else 4
             draw.ellipse([px - r, py - r, px + r, py + r], fill=color, outline="#FFFFFF")
 
-    # Destacar cruce de equilibrio en M9 (Escenario Base)
     bx, by = p_base[8]
     draw.ellipse([bx - 9, by - 9, bx + 9, by + 9], outline="#B84A00", width=3)
-    draw.text((bx - 105, by - 36), "Equilibrio Base (M9: $888)", fill="#0F2C59", font=f_val)
+    draw.text((bx - 125, by - 36), "Equilibrio Base (M9: $3,59M)", fill="#0F2C59", font=f_val)
 
-    # Etiquetas finales en M12 y etiqueta OPEX libre de solapamiento
-    draw.text((p_opt[-1][0] - 58, p_opt[-1][1] - 26), "$2.172", fill="#135D2B", font=f_val)
-    draw.text((p_base[-1][0] - 58, p_base[-1][1] - 26), "$1.282", fill="#0F2C59", font=f_val)
-    draw.text((p_cons[-1][0] - 48, p_cons[-1][1] + 10), "$690", fill="#64748B", font=f_val)
-    draw.text((p_opex[9][0] - 35, p_opex[9][1] + 10), "OPEX $750/mes", fill="#B84A00", font=f_val)
+    draw.text((p_opt[-1][0] - 66, p_opt[-1][1] - 26), "$8,77M", fill="#135D2B", font=f_val)
+    draw.text((p_base[-1][0] - 66, p_base[-1][1] - 26), "$5,18M", fill="#0F2C59", font=f_val)
+    draw.text((p_cons[-1][0] - 60, p_cons[-1][1] + 10), "$2,79M", fill="#64748B", font=f_val)
+    draw.text((p_gastos[9][0] - 42, p_gastos[9][1] + 10), "Gastos $3,0M/mes", fill="#B84A00", font=f_val)
 
-    # Leyenda inferior
     legend = [
-        ("#135D2B", "MRR Optimista (28 clientes M12)"),
-        ("#0F2C59", "MRR Base (18 clientes M12)"),
-        ("#64748B", "MRR Conservador (10 clientes M12)"),
-        ("#B84A00", "OPEX mensual estimado"),
+        ("#135D2B", "Optimista (28 IPS en M12)"),
+        ("#0F2C59", "Base (18 IPS en M12)"),
+        ("#64748B", "Conservador (10 IPS en M12)"),
+        ("#B84A00", "Gastos operativos mensuales"),
     ]
-    lx = 95
+    lx = 105
     for color, text in legend:
         draw.rectangle([lx, 560, lx + 20, 578], fill=color)
         draw.text((lx + 28, 559), text, fill="#1A202C", font=f_axis)
-        lx += 275
+        lx += 265
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path)
@@ -704,31 +701,31 @@ def build_docx() -> Path:
         col_widths_cm=[1.1, 1.5, 8.6, 1.4, 1.3, 1.2, 1.5],
     )
 
-    add_heading_2(doc, "7.2 Desarrollo de la idea de negocio en Salud y avances a 90 días (Proyección)")
+    add_heading_2(doc, "7.2 Desarrollo de la idea de negocio en Salud (Mercado colombiano — COP)")
     add_body(
         doc,
-        "Como proyección de sostenibilidad organizacional del nivel Profesional, TurnoSeguro Salud se plantea como un servicio SaaS B2B dirigido 100 % al sector Salud: IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos independientes. Su diferenciador central combina control atómico cero colisiones, cumplimiento de protección de datos en entorno de salud (Ley 1581 de 2012, sin almacenar diagnósticos clínicos en la agenda), accesibilidad WCAG 2.1 AA para adultos mayores y auditoría criptográfica SHA-256 desde el plan base.",
+        "Como proyección de sostenibilidad organizacional del nivel Profesional, TurnoSeguro Salud se plantea como una plataforma por suscripción en pesos colombianos (COP) dirigida 100 % al sector Salud en Colombia: IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos particulares. Su diferenciador central combina control atómico cero colisiones, cumplimiento de la Ley 1581 de 2012 (sin almacenar diagnósticos clínicos en la agenda), accesibilidad WCAG 2.1 AA para adultos mayores y auditoría criptográfica SHA-256 desde el plan base.",
     )
     add_styled_table(
         doc,
-        ["Plan SaaS Salud", "Precio/mes", "Capacidad y alcance", "Segmento objetivo"],
+        ["Plan en Colombia", "Tarifa mensual (COP)", "Capacidad y alcance", "Segmento objetivo"],
         [
-            ["Consultorio Piloto", "$0 USD", "1 consultorio · hasta 150 citas/mes · auditoría 30 días", "Validación inicial y pilotos de 30 días"],
-            ["Clínica Esencial", "$49 USD (~$196k COP)", "1 sede · hasta 5 especialidades · 2.500 citas/mes · auditoría 90 d + exportación", "Consultorios médicos/odontológicos y laboratorios"],
-            ["IPS Multi-Sede Pro", "$149 USD (~$596k COP)", "Hasta 5 sedes · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)", "IPS ambulatorias y centros clínicos multi-sede"],
+            ["Consultorio Piloto", "$0 COP", "1 consultorio · hasta 150 citas/mes · auditoría 30 días", "Validación inicial y pilotos de 30 días"],
+            ["Clínica Esencial", "$199.000 COP", "1 sede · hasta 5 especialidades · 2.500 citas/mes · auditoría 90 d + exportación", "Consultorios médicos/odontológicos y laboratorios"],
+            ["IPS Multi-Sede Pro", "$599.000 COP", "Hasta 5 sedes · retención 365 d + respaldo inmutable · PostgreSQL/Redis + SLA (v2.0)", "IPS ambulatorias y centros clínicos multi-sede"],
         ],
-        col_widths_cm=[3.2, 3.2, 6.2, 4.0],
+        col_widths_cm=[3.2, 3.0, 6.4, 4.0],
     )
     p_img3 = doc.add_paragraph()
     p_img3.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img3.add_run().add_picture(str(biz_img), width=Inches(6.2))
-    p_cap3 = doc.add_paragraph("Figura 3. Proyección financiera SaaS Salud a 12 meses (MRR vs. OPEX, equilibrio operativo en 12 IPS/consultorios / Mes 9 escenario Base). Nota: estimación proyectada sujeta a validación comercial en v1.1.")
+    p_cap3 = doc.add_paragraph("Figura 3. Proyección financiera en Colombia a 12 meses (millones de COP/mes, equilibrio operativo en 12 IPS/consultorios en el Mes 9 escenario Base). Nota: estimación proyectada sujeta a validación comercial.")
     p_cap3.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap3.runs[0].font.size = Pt(8.8)
     p_cap3.runs[0].italic = True
     p_cap3.runs[0].font.color.rgb = MUTED
 
-    add_bullet(doc, "Avances inmediatos (90 días): ", "Mes 1: demo público en GitHub Pages (site/) + piloto UX Fase B (8–12 pacientes/auxiliares) + 10 entrevistas a directores de IPS + despliegue HTTPS; Mes 2: 2–3 pilotos reales de 30 días (v1.1 con exportación y recordatorios opt-in anti no-show); Mes 3: decisión Go/No-Go comercial hacia v2.0 (PostgreSQL + Redis) condicionada a conversión ≥ 50% (ver detalle en Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx).")
+    add_bullet(doc, "Avances inmediatos (90 días en Colombia): ", "Mes 1: demo responsive en GitHub Pages + piloto UX Fase B (8–12 pacientes/auxiliares) + 10 entrevistas a directores de IPS + despliegue HTTPS; Mes 2: 2–3 pilotos gratuitos de 30 días (v1.1 con exportación y recordatorios con autorización previa); Mes 3: decisión de paso a v2.0 (PostgreSQL + Redis) condicionada a conversión ≥ 50% en COP (ver Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx).")
 
     # --- 8. VERIFICACIÓN, FICHA Y ÉTICA ---
     add_heading_1(doc, "8. Verificación antes de presentar y consideraciones éticas")
@@ -886,77 +883,77 @@ def build_salud_business_docx(biz_img: Path) -> Path:
     )
     add_styled_table(
         doc,
-        ["Criterio competitivo", "WhatsApp / Excel", "Agendas genéricas (Calendly)", "Directorios (Doctoralia)", "HIS Hospitalario", "TurnoSeguro Salud"],
+        ["Criterio competitivo", "WhatsApp / Excel", "Agendas extranjeras", "Directorios médicos", "Software HIS", "TurnoSeguro Salud (CO)"],
         [
             ["Cero colisiones ACID", "Muy bajo", "Medio–Alto", "Alto", "Alto", "Alto (verificado)"],
-            ["Auditoría SHA-256 nativa", "No", "No", "No", "Solo enterprise", "Sí, desde plan base"],
-            ["Privacidad Ley 1581 (sin dx)", "Riesgo alto", "Genérica", "Datos en tercero", "Con consultoría", "Nativa por diseño"],
+            ["Auditoría SHA-256 nativa", "No", "No", "No", "Solo corporativo", "Sí, desde plan base"],
+            ["Ley 1581 (sin diagnósticos)", "Riesgo alto", "Genérica", "Datos en tercero", "Con consultoría", "Nativa para Colombia"],
             ["Accesibilidad adulto mayor", "Baja", "Media", "Media", "Baja", "WCAG 2.1 AA"],
-            ["Costo mensual / sede", "$0 (alto reproceso)", "$12–$20/médico", "$60–$150+/médico", "$400–$2.000+", "$0 · $49 · $149 USD"],
+            ["Tarifa mensual / sede (COP)", "$0 (alto reproceso)", "$50k–$85k/médico", "$250k–$600k+/méd.", "$1,6M–$8M+ COP", "$0 · $199k · $599k COP"],
         ],
         col_widths_cm=[3.3, 2.3, 2.7, 2.7, 2.7, 3.1],
     )
 
-    add_heading_1(doc, "3. Modelo de negocio SaaS (Business Model Canvas — Sector Salud)")
+    add_heading_1(doc, "3. Lienzo de Modelo de Negocio (Sector Salud — Colombia)")
     add_styled_table(
         doc,
-        ["Bloque del Canvas", "Definición concreta para TurnoSeguro Salud"],
+        ["Bloque del Lienzo", "Definición concreta para TurnoSeguro Salud en Colombia"],
         [
-            ["1. Segmentos de clientes", "Oleada 1 (beachhead): consultorios médicos/odontológicos, laboratorios clínicos independientes y servicios de salud universitarios. Oleada 2: IPS ambulatorias (1–5 sedes)."],
-            ["2. Propuesta de valor", "Agendamiento médico web cero colisiones, accesible para adultos mayores, privacidad Ley 1581 y auditoría criptográfica SHA-256 en un día sin software hospitalario costoso."],
-            ["3. Canales", "Demo público en GitHub Pages, pilotos gratuitos de 30 días, ventas locales B2B, asociaciones médicas/odontológicas y consultores de habilitación (Res. 3100)."],
-            ["4. Relación con clientes", "Onboarding asistido (< 2 horas), manual breve en español y soporte técnico por ticket con SLA."],
-            ["5. Fuentes de ingresos", "Suscripción SaaS mensual/anual por sede ($0 Piloto · $49 Clínica Esencial · $149 IPS Multi-Sede Pro) + setup opcional multi-sede."],
-            ["6. Recursos clave", "Núcleo PMV FastAPI + motor ACID + auditoría SHA-256 + UI WCAG 2.1 AA + demo GitHub Pages + suite de pruebas (90,25% cobertura)."],
-            ["7. Actividades clave", "Piloto UX Fase B, endurecimiento HTTPS v1.1, recordatorios opt-in anti no-show, migración multi-tenant v2.0 y captación B2B."],
-            ["8. Socios clave", "Proveedores cloud cifrados, mensajería transaccional oficial (correo/WhatsApp Business opt-in), consultores de calidad en salud."],
-            ["9. Estructura de costos", "CAPEX arranque esbelto $750 USD (~$3M COP); OPEX $350 USD/mes (M1–M4) y $750 USD/mes (M5–M12)."],
+            ["1. Segmentos de clientes", "Etapa 1 (mercado inicial): consultorios médicos/odontológicos, laboratorios clínicos particulares y centros de salud universitarios. Etapa 2: IPS ambulatorias (1–5 sedes) en Colombia."],
+            ["2. Propuesta de valor", "Agendamiento médico web sin sobreasignaciones, accesible para adultos mayores, alineado con Ley 1581, auditoría SHA-256 y tarifas claras en pesos colombianos."],
+            ["3. Canales", "Demo pública en GitHub Pages, pilotos gratuitos de 30 días, visitas locales a IPS/consultorios, gremios de salud y consultores de habilitación (Resolución 3100 de 2019)."],
+            ["4. Relación con clientes", "Puesta en marcha asistida (< 2 horas), manual breve en español colombiano y soporte técnico con acuerdos de respuesta."],
+            ["5. Fuentes de ingresos", "Suscripción mensual o anual en COP ($0 Piloto · $199.000 Clínica Esencial · $599.000 IPS Multi-Sede Pro) con recaudo local (PSE/transferencia)."],
+            ["6. Recursos clave", "Núcleo PMV FastAPI + motor ACID + auditoría SHA-256 + interfaz WCAG 2.1 AA + demo GitHub Pages + suite de pruebas (90,25% cobertura)."],
+            ["7. Actividades clave", "Piloto de usabilidad Fase B, despliegue HTTPS v1.1, recordatorios con autorización previa, migración multi-sede v2.0 y captación comercial."],
+            ["8. Socios clave", "Proveedores de nube cifrados, mensajería transaccional oficial, pasarelas de pago colombianas (PSE/Wompi) y consultores de calidad en salud."],
+            ["9. Estructura de costos", "Inversión inicial esbelta de $3.000.000 COP; gastos operativos mensuales de $1.400.000 COP (M1–M4) y $3.000.000 COP (M5–M12)."],
         ],
         col_widths_cm=[4.1, 12.7],
     )
 
-    add_heading_1(doc, "4. Precios SaaS, inversión inicial y proyección financiera (12 meses)")
+    add_heading_1(doc, "4. Tarifas en pesos colombianos (COP), inversión inicial y proyección a 12 meses")
     add_styled_table(
         doc,
-        ["Plan SaaS Salud", "Precio USD/mes", "Referencia COP/mes", "Alcance incluido para la IPS / Consultorio"],
+        ["Plan para Colombia", "Tarifa mensual (COP)", "Alcance incluido para la IPS o consultorio"],
         [
-            ["Consultorio Piloto", "$0", "$0", "1 profesional/consultorio · hasta 150 citas/mes · auditoría 30 días · 1 admin (pilotos 30 días)."],
-            ["Clínica Esencial", "$49", "$196.000", "1 sede · hasta 5 especialidades · 2.500 citas/mes · 5 auxiliares · auditoría 90 d + CSV/JSON + correo opt-in."],
-            ["IPS Multi-Sede Pro", "$149", "$596.000", "Hasta 5 sedes · citas ilimitadas (uso justo) · retención 365 d + anclaje WORM · PostgreSQL/Redis + SLA (v2.0)."],
+            ["Consultorio Piloto", "$0 COP", "1 profesional/consultorio · hasta 150 citas/mes · auditoría 30 días · 1 administrador (pilotos 30 días)."],
+            ["Clínica Esencial", "$199.000 COP", "1 sede · hasta 5 especialidades · 2.500 citas/mes · 5 auxiliares · auditoría 90 d + exportación CSV/JSON + recordatorios por correo."],
+            ["IPS Multi-Sede Pro", "$599.000 COP", "Hasta 5 sedes · citas ilimitadas (uso justo) · retención 365 d + respaldo inmutable · PostgreSQL/Redis dedicados + SLA (v2.0)."],
         ],
-        col_widths_cm=[3.2, 2.5, 3.0, 8.1],
+        col_widths_cm=[3.4, 3.2, 10.2],
     )
-    add_bullet(doc, "Inversión inicial estimada (CAPEX Año 0): ", "$750 USD (~$3.000.000 COP): dominio/TLS ($60), revisión legal Ley 1581 y DPA ($300), material comercial/pauta piloto ($240) y reserva cloud 3 meses ($150).")
-    add_bullet(doc, "Economía unitaria proyectada (Hipótesis): ", "ARPU ponderado $74 USD/mes (75% Esencial / 25% Pro) · Margen bruto ~85% ($63 USD/mes) · Equilibrio operativo = 12 IPS/consultorios pagos · CAC objetivo ≤ $220 USD (payback ~3,5 meses) · LTV estimado $1.575 USD (LTV/CAC ≈ 7,1x).")
+    add_bullet(doc, "Inversión inicial estimada (Arranque en Colombia): ", "$3.000.000 COP: dominio .co y TLS ($250.000), revisión legal Ley 1581 / contrato de datos para IPS ($1.200.000), material comercial y pauta piloto ($950.000) y reserva de nube por 3 meses ($600.000).")
+    add_bullet(doc, "Economía unitaria proyectada (Hipótesis en COP): ", "Ingreso promedio ponderado (ARPU) $299.000 COP/mes (75% Esencial / 25% Pro) · Margen bruto ~85% ($254.000 COP/mes) · Punto de equilibrio fase comercial = 12 IPS/consultorios pagos · CAC objetivo ≤ $880.000 COP (recuperación ~3,5 meses) · LTV estimado $6.350.000 COP (LTV/CAC ≈ 7,2x).")
 
     add_styled_table(
         doc,
-        ["Escenario (Año 1)", "IPS/Cons. M12", "MRR M12", "Ingresos Año 1", "OPEX Año 1", "Resultado Año 1", "Mes equilibrio"],
+        ["Escenario (Año 1)", "IPS/Cons. M12", "Ingreso mensual M12", "Ingresos Año 1", "Gastos Año 1", "Resultado Año 1", "Mes equilibrio"],
         [
-            ["Conservador", "10 clientes", "$690 USD", "$3.830 USD", "$7.400 USD", "-$3.570 USD", "Mes 13–14"],
-            ["Base (Objetivo)", "18 clientes", "$1.282 USD", "$7.526 USD", "$7.400 USD", "+$126 USD", "Mes 9"],
-            ["Optimista", "28 clientes", "$2.172 USD", "$12.715 USD", "$8.200 USD", "+$4.515 USD", "Mes 6"],
+            ["Conservador", "10 clientes", "$2.790.000 COP", "$15.532.000", "$29.600.000", "-$14.068.000", "Mes 13–14"],
+            ["Base (Objetivo)", "18 clientes", "$5.182.000 COP", "$30.476.000", "$29.600.000", "+$876.000", "Mes 9"],
+            ["Optimista", "28 clientes", "$8.772.000 COP", "$51.415.000", "$32.800.000", "+$18.615.000", "Mes 6"],
         ],
-        col_widths_cm=[2.6, 2.2, 2.2, 2.5, 2.3, 2.6, 2.4],
+        col_widths_cm=[2.5, 2.1, 2.7, 2.5, 2.4, 2.5, 2.1],
     )
 
     p_img = doc.add_paragraph()
     p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_img.add_run().add_picture(str(biz_img), width=Inches(6.3))
-    p_cap = doc.add_paragraph("Figura 1. Proyección SaaS Salud a 12 meses: MRR frente a OPEX mensual en tres escenarios (equilibrio en 12 clientes / Mes 9 escenario Base). Estimación sujeta a validación comercial.")
+    p_cap = doc.add_paragraph("Figura 1. Proyección financiera en Colombia a 12 meses (millones de COP/mes): ingreso mensual frente a gastos operativos en tres escenarios (equilibrio en 12 IPS/consultorios en Mes 9). Estimación sujeta a validación comercial.")
     p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_cap.runs[0].font.size = Pt(8.8)
     p_cap.runs[0].italic = True
     p_cap.runs[0].font.color.rgb = MUTED
 
-    add_heading_1(doc, "5. Plan de avances a 90 días y guía del Demo en GitHub Pages")
+    add_heading_1(doc, "5. Plan de avances a 90 días y guía de la Demo en GitHub Pages")
     add_styled_table(
         doc,
-        ["Horizonte", "Avances de Producto (Ingeniería)", "Avances de Negocio (Sector Salud)", "Criterio de paso"],
+        ["Horizonte", "Avances técnicos (Producto)", "Avances comerciales (Colombia)", "Criterio de validación"],
         [
-            ["Mes 1 (Días 1–30)", "Publicar demo en GitHub Pages (site/) + Fase B usabilidad (8–12 pacientes/auxiliares) + Docker/HTTPS (v1.1).", "10 entrevistas B2B a directores de IPS y consultorios; reclutar 2–3 sedes piloto.", "SUS ≥ 75 + ≥ 2 acuerdos de piloto firmados."],
-            ["Mes 2 (Días 31–60)", "Exportación firmada de auditoría + purga 90 d (BL-02) y recordatorios correo opt-in anti no-show (BL-03).", "Operar 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo, colisiones y NPS.", "0 colisiones en campo + NPS operativo ≥ +40."],
-            ["Mes 3 (Días 61–90)", "Migración PostgreSQL + Redis multi-tenant (v2.0) solo si se valida conversión real.", "Convertir ≥ 50% de pilotos a plan pago o carta de intención (LOI) + firma de DPA Ley 1581.", "Decisión Go/No-Go a v2.0 + primeros ingresos MRR."],
+            ["Mes 1 (Días 1–30)", "Demo responsive en GitHub Pages + piloto UX Fase B (8–12 pacientes/auxiliares) + Docker/HTTPS (v1.1).", "10 entrevistas a directores de IPS y consultorios en Colombia; vincular 2–3 sedes piloto.", "SUS ≥ 75 + ≥ 2 acuerdos de piloto firmados."],
+            ["Mes 2 (Días 31–60)", "Exportación firmada de auditoría + purga 90 d (BL-02) y recordatorios por correo con autorización previa (BL-03).", "Operar 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo, colisiones y recomendación (NPS).", "0 colisiones en campo + NPS operativo ≥ +40."],
+            ["Mes 3 (Días 61–90)", "Migración PostgreSQL + Redis multi-sede (v2.0) únicamente si se valida tracción comercial.", "Convertir ≥ 50% de pilotos a plan pago en COP (PSE/transferencia) o carta de intención + contrato Ley 1581.", "Primeros ingresos en COP y decisión formal de paso a v2.0."],
         ],
         col_widths_cm=[2.6, 5.0, 5.0, 4.2],
     )

@@ -1,4 +1,78 @@
-﻿commit f7f2c972ddf2a822897fa570e434ecd9ab3c71ff (HEAD -> master)
+﻿commit fb33bde52b5263fb66f3c27773cdc97da045def7 (HEAD -> main)
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 23:30:34 2026 -0500
+
+    feat(colombia): adaptar precios, proyecciones, calculadora, graficos y documentos 100% a pesos colombianos (COP) y espanol de Colombia
+
+ .../Desarrollo_Proyecto_e_Idea_de_Negocio_Salud.md | 259 ++++++++++-----------
+ docs/Documento_Final_PMV_Profesional.md            |  18 +-
+ docs/scripts/generar_docx.py                       | 151 ++++++------
+ ...esarrollo_Proyecto_e_Idea_de_Negocio_Salud.docx | Bin 87599 -> 87868 bytes
+ ...ocumento_Final_PMV_TurnoSeguro_Profesional.docx | Bin 174737 -> 174899 bytes
+ evidencias/graficos/grafico_proyeccion_negocio.png | Bin 46033 -> 45805 bytes
+ site/app.js                                        |  31 +--
+ site/index.html                                    |  54 ++---
+ 8 files changed, 255 insertions(+), 258 deletions(-)
+
+commit b50d7dc122dc5ae4c0ddc48c01e25f1baaa2d40c (origin/main)
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 22:30:50 2026 -0500
+
+    fix(pages): retirar workflow con GITHUB_TOKEN que bloqueaba reconstruccion automatica de gh-pages
+
+ .github/workflows/deploy-pages.yml | 35 -----------------------------------
+ 1 file changed, 35 deletions(-)
+
+commit e67c908254504bfeaa0c448039c1c2431b32460a
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 22:25:05 2026 -0500
+
+    chore(ux): agregar versionado de cache (?v=2) en assets del demo
+
+ site/index.html | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+commit 0d722dd40086c098151f58bfc54f9fa8053764c8
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 22:14:03 2026 -0500
+
+    feat(ux): mejorar diseno responsive movil/tablet y experiencia de usuario (tarjetas, chips, modal comprobante, toasts, medidor clave)
+
+ site/.nojekyll  |   1 +
+ site/app.js     | 408 +++++++++++++++++--------
+ site/index.html | 385 +++++++++++++----------
+ site/styles.css | 923 ++++++++++++++++++++++++++++++++++++++++++++++++--------
+ 4 files changed, 1299 insertions(+), 418 deletions(-)
+
+commit fcbda20f038e31d9be770d9919f486a3d7c48db3
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 21:58:39 2026 -0500
+
+    ci(pages): sincronizar site/ a rama gh-pages para despliegue automatico sin errores
+
+ .github/workflows/deploy-pages.yml | 40 +++++++++++++++++---------------------
+ 1 file changed, 18 insertions(+), 22 deletions(-)
+
+commit dd9e88d29a1502d64219d1665ce331770905c69f
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:56:02 2026 -0500
+
+    docs(readme): enlazar repositorio oficial y URL publica de GitHub Pages
+
+ .gitignore |  2 ++
+ README.md  | 15 ++++-----------
+ 2 files changed, 6 insertions(+), 11 deletions(-)
+
+commit bb3dbd7998bee3b14fb115e3a892eee08ae5c5e4
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:52:48 2026 -0500
+
+    chore(evidencias): actualizar historial Git tras enfoque Salud y demo GitHub Pages
+
+ evidencias/historial_git.txt | 33 ++++++++++++++++++++++++++++++++-
+ 1 file changed, 32 insertions(+), 1 deletion(-)
+
+commit f7f2c972ddf2a822897fa570e434ecd9ab3c71ff
 Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
 Date:   Sat Dec 12 20:52:48 2026 -0500
 
