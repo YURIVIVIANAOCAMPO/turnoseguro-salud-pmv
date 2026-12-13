@@ -1,11 +1,26 @@
-﻿commit 8807e68d6bbd5851b204a5f96acc006473d12980 (HEAD -> master)
+﻿commit 27ecbfc7527e92d71d2105ab1e4ef02141f24754 (HEAD -> master)
+Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
+Date:   Sat Dec 12 20:18:12 2026 -0500
+
+    feat(negocio): desarrollar idea de negocio SaaS (Anexo E), grafico financiero y entregable Plan de Negocio y Avances (.docx)
+
+ README.md                                          |   6 +-
+ docs/Anexo_E_Idea_de_Negocio_y_Viabilidad.md       | 177 +++++++++++++
+ docs/Documento_Final_PMV_Profesional.md            |  19 +-
+ docs/scripts/generar_docx.py                       | 281 ++++++++++++++++++++-
+ ...ocumento_Final_PMV_TurnoSeguro_Profesional.docx | Bin 129582 -> 174503 bytes
+ entrega/Plan_de_Negocio_y_Avances_TurnoSeguro.docx | Bin 0 -> 86847 bytes
+ evidencias/graficos/grafico_proyeccion_negocio.png | Bin 0 -> 46033 bytes
+ 7 files changed, 478 insertions(+), 5 deletions(-)
+
+commit 0d9b7bce26ee6f3ec2c90bab0e624b75ca50fd3d
 Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
 Date:   Sat Dec 12 20:09:16 2026 -0500
 
     chore(evidencias): exportar historial de control de versiones Git
 
- evidencias/historial_git.txt | Bin 0 -> 6564 bytes
- 1 file changed, 0 insertions(+), 0 deletions(-)
+ evidencias/historial_git.txt | 68 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 68 insertions(+)
 
 commit d48e4876e24c36b03b81bad7dc414ecf7251a083
 Author: Equipo PMV Ingenieria de Software <pmv-turnoseguro@example.edu>
