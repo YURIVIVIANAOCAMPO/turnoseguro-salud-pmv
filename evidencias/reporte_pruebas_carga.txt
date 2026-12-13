@@ -1,0 +1,17 @@
+=== REPORTE DE PRUEBAS DE CARGA Y CONCURRENCIA (EJECUCIÓN REAL) ===
+Fecha ejecución (UTC): 2026-12-13T01:03:45.638880+00:00
+Entorno: Uvicorn ASGI (1 worker, localhost) | SQLite 3 (WAL mode, busy_timeout=10000ms, partial unique index)
+
+[L1] L1 - Carga mixta sostenida (25 usuarios concurrentes x 10 solicitudes)
+  Solicitudes totales: 250 en 1.576 s (158.6 req/s)
+  Distribución HTTP: {'200': 225, '201': 25} | Errores 5xx: 0 (0.0%)
+  Latencia (ms): min=7.55 | media=142.67 | p50=136.12 | p95=264.55 | p99=302.15 | max=332.55
+
+[L2] L2 - Carrera crítica anti-colisión (5 rondas x 20 usuarios simultáneos por 1 franja)
+  Intentos concurrentes: 100 (5 rondas x 20 usuarios)
+  Reservas confirmadas (201): 5 (esperadas: 5)
+  Conflictos controlados (409): 95 | Errores inesperados: 0 | Sobreasignaciones: 0
+  Control ACID anti-colisión: APROBADO
+  Latencia contención (ms): p50=134.53 | p95=226.33 | p99=254.39 | max=267.47
+
+[AUDITORÍA POST-CARGA] Cadena SHA-256 íntegra: True | Total eventos auditados: 206

@@ -1,0 +1,118 @@
+{
+  "executed_at_utc": "2026-12-13T01:03:45.638880+00:00",
+  "environment": {
+    "server": "Uvicorn ASGI (1 worker, localhost)",
+    "database": "SQLite 3 (WAL mode, busy_timeout=10000ms, partial unique index)",
+    "python_version": "3.12.5"
+  },
+  "scenario_l1_mixed_load": {
+    "scenario": "L1 - Carga mixta sostenida (25 usuarios concurrentes x 10 solicitudes)",
+    "total_requests": 250,
+    "concurrent_users": 25,
+    "duration_seconds": 1.576,
+    "throughput_req_per_sec": 158.6,
+    "status_distribution": {
+      "200": 225,
+      "201": 25
+    },
+    "http_5xx_errors": 0,
+    "error_rate_5xx_percent": 0.0,
+    "latency_ms": {
+      "min": 7.55,
+      "mean": 142.67,
+      "p50": 136.12,
+      "p95": 264.55,
+      "p99": 302.15,
+      "max": 332.55
+    }
+  },
+  "scenario_l2_race_contention": {
+    "scenario": "L2 - Carrera crítica anti-colisión (5 rondas x 20 usuarios simultáneos por 1 franja)",
+    "total_attempts": 100,
+    "rounds": 5,
+    "expected_bookings": 5,
+    "actual_bookings_201": 5,
+    "controlled_conflicts_409": 95,
+    "unexpected_errors": 0,
+    "overbookings": 0,
+    "acid_collision_control_passed": true,
+    "latency_ms": {
+      "min": 50.52,
+      "mean": 135.34,
+      "p50": 134.53,
+      "p95": 226.33,
+      "p99": 254.39,
+      "max": 267.47
+    },
+    "rounds_detail": [
+      {
+        "round": 1,
+        "slot_id": 38,
+        "concurrent_competitors": 20,
+        "booked_201": 1,
+        "conflict_409": 19,
+        "other_status": 0,
+        "overbooking_detected": false,
+        "p95_ms": 181.25
+      },
+      {
+        "round": 2,
+        "slot_id": 39,
+        "concurrent_competitors": 20,
+        "booked_201": 1,
+        "conflict_409": 19,
+        "other_status": 0,
+        "overbooking_detected": false,
+        "p95_ms": 202.44
+      },
+      {
+        "round": 3,
+        "slot_id": 40,
+        "concurrent_competitors": 20,
+        "booked_201": 1,
+        "conflict_409": 19,
+        "other_status": 0,
+        "overbooking_detected": false,
+        "p95_ms": 180.91
+      },
+      {
+        "round": 4,
+        "slot_id": 41,
+        "concurrent_competitors": 20,
+        "booked_201": 1,
+        "conflict_409": 19,
+        "other_status": 0,
+        "overbooking_detected": false,
+        "p95_ms": 254.92
+      },
+      {
+        "round": 5,
+        "slot_id": 42,
+        "concurrent_competitors": 20,
+        "booked_201": 1,
+        "conflict_409": 19,
+        "other_status": 0,
+        "overbooking_detected": false,
+        "p95_ms": 165.74
+      }
+    ]
+  },
+  "post_load_audit_integrity": {
+    "valid": true,
+    "total_entries": 206,
+    "broken_at_id": null,
+    "latest_hash": "ef319059899ae44376b450e65b512d12f48b82c0b04b8fcc7afefad2bc1001e6",
+    "reason": "Cadena de auditoría íntegra y verificada."
+  },
+  "post_load_metrics": {
+    "users_total": 27,
+    "slots_available": 12,
+    "slots_booked": 30,
+    "appointments_confirmed": 30,
+    "appointments_cancelled": 0,
+    "audit_events_total": 206,
+    "audit_events_denied": 95,
+    "audit_chain_valid": true,
+    "audit_retention_days": 90
+  }
+}

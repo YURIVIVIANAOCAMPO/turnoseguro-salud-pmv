@@ -1,0 +1,51 @@
+{
+  "executed_at_utc": "2026-12-13T01:03:27.836480+00:00",
+  "method": "Python stdlib trace + AST executable statement mapping",
+  "overall_coverage_percent": 90.25,
+  "total_executable_statements": 523,
+  "total_executed_statements": 472,
+  "files": [
+    {
+      "file": "app/__init__.py",
+      "executable_statements": 1,
+      "executed_statements": 1,
+      "coverage_percent": 100.0
+    },
+    {
+      "file": "app/audit.py",
+      "executable_statements": 46,
+      "executed_statements": 41,
+      "coverage_percent": 89.13
+    },
+    {
+      "file": "app/config.py",
+      "executable_statements": 24,
+      "executed_statements": 24,
+      "coverage_percent": 100.0
+    },
+    {
+      "file": "app/database.py",
+      "executable_statements": 38,
+      "executed_statements": 38,
+      "coverage_percent": 100.0
+    },
+    {
+      "file": "app/main.py",
+      "executable_statements": 109,
+      "executed_statements": 105,
+      "coverage_percent": 96.33
+    },
+    {
+      "file": "app/security.py",
+      "executable_statements": 113,
+      "executed_statements": 100,
+      "coverage_percent": 88.5
+    },
+    {
+      "file": "app/services.py",
+      "executable_statements": 192,
+      "executed_statements": 163,
+      "coverage_percent": 84.9
+    }
+  ]
+}

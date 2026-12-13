@@ -1,0 +1,143 @@
+{
+  "executed_at_utc": "2026-12-13T01:03:27.836480+00:00",
+  "duration_seconds": 27.194,
+  "total_tests": 22,
+  "passed": 22,
+  "failed": 0,
+  "errors": 0,
+  "success_rate_percent": 100.0,
+  "tests": [
+    {
+      "test_id": "test_accessibility.AccessibilityAndFrontendSecurityTests.test_ta01_wcag_semantic_structure_and_labels",
+      "status": "PASS",
+      "duration_ms": 44.36,
+      "detail": ""
+    },
+    {
+      "test_id": "test_accessibility.AccessibilityAndFrontendSecurityTests.test_ta02_csp_clean_no_inline_scripts_or_styles",
+      "status": "PASS",
+      "duration_ms": 37.01,
+      "detail": ""
+    },
+    {
+      "test_id": "test_accessibility.AccessibilityAndFrontendSecurityTests.test_ta03_frontend_js_prevents_dom_xss",
+      "status": "PASS",
+      "duration_ms": 6.29,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf01_health_and_frontend_served",
+      "status": "PASS",
+      "duration_ms": 656.16,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf02_register_valid_user_masks_email",
+      "status": "PASS",
+      "duration_ms": 787.1,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf03_register_rejects_missing_consent_and_weak_password",
+      "status": "PASS",
+      "duration_ms": 491.21,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf04_login_profile_and_logout_revocation",
+      "status": "PASS",
+      "duration_ms": 1003.72,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf05_atomic_booking_and_double_booking_prevention",
+      "status": "PASS",
+      "duration_ms": 974.34,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf06_cancel_releases_slot_for_rebooking",
+      "status": "PASS",
+      "duration_ms": 2243.13,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf07_admin_creates_slot_and_rejects_duplicate",
+      "status": "PASS",
+      "duration_ms": 999.01,
+      "detail": ""
+    },
+    {
+      "test_id": "test_functional.FunctionalTests.test_tf08_admin_metrics_and_appointments_view",
+      "status": "PASS",
+      "duration_ms": 776.11,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts01_unauthenticated_requests_denied",
+      "status": "PASS",
+      "duration_ms": 802.02,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts02_brute_force_account_lockout",
+      "status": "PASS",
+      "duration_ms": 1400.45,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts03_rbac_blocks_standard_user_from_admin_endpoints",
+      "status": "PASS",
+      "duration_ms": 1265.54,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts04_idor_prevention_on_appointment_cancellation",
+      "status": "PASS",
+      "duration_ms": 1612.12,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts05_csrf_header_enforced_for_cookie_mutations",
+      "status": "PASS",
+      "duration_ms": 920.99,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts06_sql_injection_neutralized",
+      "status": "PASS",
+      "duration_ms": 743.88,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts07_owasp_security_headers_and_scrypt_storage",
+      "status": "PASS",
+      "duration_ms": 428.69,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts08_rate_limiting_triggers_http_429",
+      "status": "PASS",
+      "duration_ms": 1283.71,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts09_audit_chain_integrity_and_tamper_detection",
+      "status": "PASS",
+      "duration_ms": 1176.55,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts10_privacy_by_design_redacts_sensitive_metadata",
+      "status": "PASS",
+      "duration_ms": 428.91,
+      "detail": ""
+    },
+    {
+      "test_id": "test_security_audit.SecurityAndAuditTests.test_ts11_token_tampering_and_expiration_rejected",
+      "status": "PASS",
+      "duration_ms": 383.03,
+      "detail": ""
+    }
+  ]
+}
