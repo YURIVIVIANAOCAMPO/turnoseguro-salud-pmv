@@ -1,18 +1,19 @@
 "use strict";
 
-/* TurnoSeguro Salud — Demo 100% interactiva para GitHub Pages
- * Implementa: control de acceso por roles (Paciente / Admin IPS), reserva atómica anti-colisión,
- * simulador de carrera concurrente (20 solicitudes -> 1 franja), minimización de PII (Ley 1581)
- * y auditoría criptográfica REAL con Web Crypto API (SHA-256).
+/* TurnoSeguro Salud — Demo Responsive 100% interactiva para GitHub Pages
+ * Seguridad XSS: renderizado DOM seguro mediante createElement + textContent.
+ * Auditoría: encadenamiento criptográfico real con Web Crypto API (SHA-256).
  */
 
-const STORAGE_KEY = "turnoseguro_salud_demo_v1";
+const STORAGE_KEY = "turnoseguro_salud_demo_v2";
 const GENESIS_HASH = "0".repeat(64);
 const PW_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,128}$/;
 
 let store = null;
 let currentUser = null;
 let cleanAuditBackup = null;
+let selectedSpecialty = "";
+let lastReceiptText = "";
 
 async function sha256Hex(text) {
   const bytes = new TextEncoder().encode(text);
@@ -24,13 +25,15 @@ async function sha256Hex(text) {
 
 function maskEmail(email) {
   const [local, domain = ""] = email.trim().toLowerCase().split("@");
-  const maskedLocal = local.length <= 2 ? `${local[0] || "u"}*` : `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}`;
+  const maskedLocal =
+    local.length <= 2
+      ? `${local[0] || "u"}*`
+      : `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}`;
   return `${maskedLocal}@${domain}`;
 }
 
 function futureDateISO(daysAhead) {
-  const d = new Date(Date.now() + daysAhead * 86400000);
-  return d.toISOString().slice(0, 10);
+  return new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
 }
 
 function randomRefCode() {
@@ -178,20 +181,21 @@ async function loadStore() {
   }
 }
 
-/* ---------- UI Helpers (XSS-safe: sin innerHTML) ---------- */
 const els = {
   alert: document.getElementById("global-alert"),
+  toastContainer: document.getElementById("toast-container"),
   sessionBadge: document.getElementById("session-badge"),
   btnLogout: document.getElementById("btn-logout"),
   authBox: document.getElementById("auth-box"),
   workspace: document.getElementById("portal-workspace"),
   adminPanel: document.getElementById("admin-ips-panel"),
   portalKpis: document.getElementById("portal-kpis"),
-  filterSpecialty: document.getElementById("filter-specialty"),
+  specialtyChips: document.getElementById("specialty-chips"),
+  slotSearch: document.getElementById("slot-search"),
   filterStatus: document.getElementById("filter-status"),
   bookingNote: document.getElementById("booking-note"),
-  slotsTbody: document.getElementById("slots-tbody"),
-  apptsTbody: document.getElementById("appts-tbody"),
+  slotsGrid: document.getElementById("slots-grid"),
+  apptsList: document.getElementById("appts-list"),
   apptsScopeBadge: document.getElementById("appts-scope-badge"),
   raceSlotSelect: document.getElementById("race-slot-select"),
   raceResultBox: document.getElementById("race-result-box"),
@@ -202,13 +206,35 @@ const els = {
   calcPro: document.getElementById("calc-pro"),
   calcEsencialVal: document.getElementById("calc-esencial-val"),
   calcProVal: document.getElementById("calc-pro-val"),
+  calcBeStatus: document.getElementById("calc-be-status"),
+  calcBeFill: document.getElementById("calc-be-fill"),
   calcOutput: document.getElementById("calc-output"),
+  receiptModal: document.getElementById("receipt-modal"),
+  receiptCodeBox: document.getElementById("receipt-code-box"),
+  receiptDetails: document.getElementById("receipt-details"),
 };
+
+function pushToast(msg, isError = false) {
+  const toast = document.createElement("div");
+  toast.className = `toast ${isError ? "toast-err" : ""}`;
+  const text = document.createElement("span");
+  text.textContent = msg;
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "toast-close";
+  closeBtn.setAttribute("aria-label", "Cerrar notificación");
+  closeBtn.textContent = "×";
+  closeBtn.addEventListener("click", () => toast.remove());
+  toast.append(text, closeBtn);
+  els.toastContainer.appendChild(toast);
+  window.setTimeout(() => toast.remove(), 4500);
+}
 
 function showAlert(msg, isError = false) {
   els.alert.textContent = msg;
   els.alert.className = `alert ${isError ? "alert-err" : "alert-ok"}`;
   els.alert.classList.remove("hidden");
+  pushToast(msg, isError);
 }
 
 function clearAlert() {
@@ -221,6 +247,35 @@ function createPill(text, cls) {
   s.className = `pill ${cls}`;
   s.textContent = text;
   return s;
+}
+
+function openReceiptModal(appt) {
+  els.receiptCodeBox.textContent = appt.referenceCode;
+  els.receiptDetails.replaceChildren();
+  const rows = [
+    ["Especialidad", appt.specialty],
+    ["Profesional", appt.doctor],
+    ["Fecha y hora", `${appt.date} · ${appt.start} - ${appt.end}`],
+    ["Consultorio", appt.room],
+    ["Paciente", appt.username],
+  ];
+  if (appt.note) {
+    rows.push(["Nota", appt.note]);
+  }
+  for (const [k, v] of rows) {
+    const dt = document.createElement("dt");
+    dt.textContent = k;
+    const dd = document.createElement("dd");
+    dd.textContent = v;
+    els.receiptDetails.append(dt, dd);
+  }
+  lastReceiptText = `TurnoSeguro Salud | Comprobante ${appt.referenceCode} | ${appt.specialty} (${appt.doctor}) | ${appt.date} ${appt.start}-${appt.end} | ${appt.room}`;
+  els.receiptModal.classList.remove("hidden");
+  document.getElementById("btn-ok-modal").focus();
+}
+
+function closeReceiptModal() {
+  els.receiptModal.classList.add("hidden");
 }
 
 function switchMainTab(targetId) {
@@ -236,23 +291,26 @@ function switchMainTab(targetId) {
   if (targetId === "view-security") {
     renderSecurityView();
   }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function renderSpecialtyOptions() {
-  const current = els.filterSpecialty.value;
+function renderSpecialtyChips() {
   const specialties = Array.from(new Set(store.slots.map((s) => s.specialty))).sort();
-  els.filterSpecialty.replaceChildren();
-  const optAll = document.createElement("option");
-  optAll.value = "";
-  optAll.textContent = "Todas las especialidades";
-  els.filterSpecialty.appendChild(optAll);
-  for (const sp of specialties) {
-    const opt = document.createElement("option");
-    opt.value = sp;
-    opt.textContent = sp;
-    els.filterSpecialty.appendChild(opt);
+  els.specialtyChips.replaceChildren();
+  const options = ["", ...specialties];
+  for (const sp of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `chip-btn ${selectedSpecialty === sp ? "active" : ""}`;
+    btn.textContent = sp || "Todas";
+    btn.setAttribute("aria-pressed", String(selectedSpecialty === sp));
+    btn.addEventListener("click", () => {
+      selectedSpecialty = sp;
+      renderSpecialtyChips();
+      renderSlots();
+    });
+    els.specialtyChips.appendChild(btn);
   }
-  els.filterSpecialty.value = current;
 }
 
 function renderPortalKpis() {
@@ -267,7 +325,7 @@ function renderPortalKpis() {
     ["Franjas asignadas", booked],
     ["Citas confirmadas", activeAppts],
     ["Eventos auditados", store.auditLogs.length],
-    ["Conflictos / denegados", denied],
+    ["Conflictos bloqueados", denied],
   ];
   for (const [label, val] of cards) {
     const c = document.createElement("div");
@@ -284,135 +342,152 @@ function renderPortalKpis() {
 }
 
 function renderSlots() {
-  const spFilter = els.filterSpecialty.value;
   const stFilter = els.filterStatus.value;
+  const q = els.slotSearch.value.trim().toLowerCase();
   const filtered = store.slots.filter((s) => {
-    if (spFilter && s.specialty !== spFilter) return false;
+    if (selectedSpecialty && s.specialty !== selectedSpecialty) return false;
     if (stFilter && s.status !== stFilter) return false;
+    if (q) {
+      const hay = `${s.specialty} ${s.doctor} ${s.room} ${s.date}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     return true;
   });
 
-  els.slotsTbody.replaceChildren();
+  els.slotsGrid.replaceChildren();
   if (!filtered.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 6;
-    td.textContent = "No hay franjas médicas para el filtro seleccionado.";
-    tr.appendChild(td);
-    els.slotsTbody.appendChild(tr);
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "No encontramos franjas médicas con esos filtros. Prueba seleccionando «Todas» o limpiando la búsqueda.";
+    els.slotsGrid.appendChild(empty);
     return;
   }
 
   for (const slot of filtered) {
-    const tr = document.createElement("tr");
+    const card = document.createElement("article");
+    card.className = `slot-card ${slot.status === "AVAILABLE" ? "" : "is-booked"}`;
 
-    const tdSp = document.createElement("td");
-    const strong = document.createElement("strong");
-    strong.textContent = slot.specialty;
-    const br = document.createElement("br");
-    const docSpan = document.createElement("span");
-    docSpan.className = "muted";
-    docSpan.textContent = slot.doctor;
-    tdSp.append(strong, br, docSpan);
-
-    const tdDate = document.createElement("td");
-    tdDate.textContent = slot.date;
-
-    const tdTime = document.createElement("td");
-    tdTime.textContent = `${slot.start} - ${slot.end}`;
-
-    const tdRoom = document.createElement("td");
-    tdRoom.textContent = slot.room;
-
-    const tdStatus = document.createElement("td");
-    tdStatus.appendChild(
-      createPill(slot.status === "AVAILABLE" ? "Disponible" : "Asignada", slot.status === "AVAILABLE" ? "pill-ok" : "pill-warn")
+    const top = document.createElement("div");
+    top.className = "slot-card-top";
+    const sp = document.createElement("span");
+    sp.className = "slot-specialty";
+    sp.textContent = slot.specialty;
+    const pill = createPill(
+      slot.status === "AVAILABLE" ? "Disponible" : "Asignada",
+      slot.status === "AVAILABLE" ? "pill-ok" : "pill-warn"
     );
+    top.append(sp, pill);
 
-    const tdAct = document.createElement("td");
+    const docEl = document.createElement("div");
+    docEl.className = "slot-doctor";
+    docEl.textContent = slot.doctor;
+
+    const meta = document.createElement("div");
+    meta.className = "slot-meta";
+    const mDate = document.createElement("span");
+    mDate.textContent = `Fecha: ${slot.date}`;
+    const mTime = document.createElement("span");
+    mTime.textContent = `Hora: ${slot.start} - ${slot.end}`;
+    const mRoom = document.createElement("span");
+    mRoom.textContent = slot.room;
+    meta.append(mDate, mTime, mRoom);
+
+    const footer = document.createElement("div");
+    footer.className = "slot-card-footer";
     if (slot.status === "AVAILABLE") {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary btn-sm";
+      btn.className = "btn btn-primary btn-block";
       btn.textContent = "Reservar cita";
       btn.addEventListener("click", () => handleBookSlot(slot.id));
-      tdAct.appendChild(btn);
+      footer.appendChild(btn);
     } else {
-      tdAct.textContent = "—";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-secondary btn-block";
+      btn.disabled = true;
+      btn.textContent = "Cupo asignado";
+      footer.appendChild(btn);
     }
 
-    tr.append(tdSp, tdDate, tdTime, tdRoom, tdStatus, tdAct);
-    els.slotsTbody.appendChild(tr);
+    card.append(top, docEl, meta, footer);
+    els.slotsGrid.appendChild(card);
   }
 }
 
 function renderAppointments() {
   if (!currentUser) return;
   const isAdmin = currentUser.role === "admin";
-  els.apptsScopeBadge.textContent = isAdmin ? "Vista completa IPS (rol admin)" : "Solo titular (anti-IDOR)";
+  els.apptsScopeBadge.textContent = isAdmin
+    ? "Vista completa IPS (rol administrador)"
+    : "Solo tus citas (protección anti-IDOR)";
 
   const list = store.appointments
     .filter((a) => isAdmin || a.userId === currentUser.id)
     .slice()
     .reverse();
 
-  els.apptsTbody.replaceChildren();
+  els.apptsList.replaceChildren();
   if (!list.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.textContent = "Aún no hay citas registradas.";
-    tr.appendChild(td);
-    els.apptsTbody.appendChild(tr);
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "Aún no tienes citas médicas agendadas. Elige una franja disponible para reservar.";
+    els.apptsList.appendChild(empty);
     return;
   }
 
   for (const appt of list) {
-    const tr = document.createElement("tr");
+    const item = document.createElement("article");
+    item.className = "appt-item";
 
-    const tdCode = document.createElement("td");
-    const code = document.createElement("code");
+    const head = document.createElement("div");
+    head.className = "appt-head";
+    const code = document.createElement("span");
+    code.className = "appt-code";
     code.textContent = appt.referenceCode;
-    tdCode.appendChild(code);
-
-    const tdInfo = document.createElement("td");
-    const s = document.createElement("strong");
-    s.textContent = `${appt.specialty} · ${appt.doctor}`;
-    const br = document.createElement("br");
-    const d = document.createElement("span");
-    d.className = "muted";
-    d.textContent = `${appt.date} (${appt.start}-${appt.end}) · ${appt.room}${isAdmin ? ` · Paciente: ${appt.username}` : ""}`;
-    tdInfo.append(s, br, d);
-
-    const tdSt = document.createElement("td");
     const ok = appt.status === "CONFIRMED";
-    tdSt.appendChild(createPill(ok ? "Confirmada" : "Cancelada", ok ? "pill-ok" : "pill-warn"));
+    const pill = createPill(ok ? "Confirmada" : "Cancelada", ok ? "pill-ok" : "pill-warn");
+    head.append(code, pill);
 
-    const tdAct = document.createElement("td");
+    const title = document.createElement("strong");
+    title.textContent = `${appt.specialty} · ${appt.doctor}`;
+
+    const detail = document.createElement("div");
+    detail.className = "muted";
+    detail.textContent = `${appt.date} (${appt.start}-${appt.end}) · ${appt.room}${isAdmin ? ` · Paciente: ${appt.username}` : ""}`;
+
+    item.append(head, title, detail);
+
     if (ok) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-danger btn-sm";
-      btn.textContent = "Cancelar";
-      btn.addEventListener("click", () => handleCancelAppointment(appt.id));
-      tdAct.appendChild(btn);
-    } else {
-      tdAct.textContent = "—";
+      const actions = document.createElement("div");
+      actions.className = "appt-actions";
+      const btnView = document.createElement("button");
+      btnView.type = "button";
+      btnView.className = "btn btn-secondary btn-sm";
+      btnView.textContent = "Ver comprobante";
+      btnView.addEventListener("click", () => openReceiptModal(appt));
+
+      const btnCancel = document.createElement("button");
+      btnCancel.type = "button";
+      btnCancel.className = "btn btn-danger btn-sm";
+      btnCancel.textContent = "Cancelar cita";
+      btnCancel.addEventListener("click", () => handleCancelAppointment(appt.id));
+
+      actions.append(btnView, btnCancel);
+      item.appendChild(actions);
     }
 
-    tr.append(tdCode, tdInfo, tdSt, tdAct);
-    els.apptsTbody.appendChild(tr);
+    els.apptsList.appendChild(item);
   }
 }
 
 function renderSecurityView() {
-  // Selector de franjas disponibles para carrera crítica
   const avail = store.slots.filter((s) => s.status === "AVAILABLE");
   els.raceSlotSelect.replaceChildren();
   if (!avail.length) {
     const opt = document.createElement("option");
     opt.value = "";
-    opt.textContent = "No quedan franjas disponibles (puedes reiniciar la demo o cancelar una cita)";
+    opt.textContent = "Sin franjas disponibles (reinicia la demo o cancela una cita)";
     els.raceSlotSelect.appendChild(opt);
   } else {
     for (const sl of avail) {
@@ -423,10 +498,11 @@ function renderSecurityView() {
     }
   }
 
-  // Tabla de auditoría
   els.auditCountPill.textContent = `${store.auditLogs.length} eventos`;
   els.auditTbody.replaceChildren();
   const rows = store.auditLogs.slice().reverse().slice(0, 35);
+  const labels = ["ID", "Fecha (UTC)", "Actor", "Acción", "Recurso"];
+
   for (const log of rows) {
     const tr = document.createElement("tr");
     const cells = [
@@ -436,23 +512,28 @@ function renderSecurityView() {
       log.action,
       log.resource,
     ];
-    for (const val of cells) {
+    cells.forEach((val, idx) => {
       const td = document.createElement("td");
+      td.setAttribute("data-label", labels[idx]);
       td.textContent = val;
       tr.appendChild(td);
-    }
+    });
+
     const tdOut = document.createElement("td");
+    tdOut.setAttribute("data-label", "Resultado");
     const cls = log.outcome === "SUCCESS" ? "pill-ok" : log.outcome === "DENIED" ? "pill-err" : "pill-warn";
     tdOut.appendChild(createPill(log.outcome, cls));
     tr.appendChild(tdOut);
 
     const tdPrev = document.createElement("td");
+    tdPrev.setAttribute("data-label", "Prev Hash");
     const cPrev = document.createElement("code");
     cPrev.textContent = log.prev_hash.slice(0, 10);
     tdPrev.appendChild(cPrev);
     tr.appendChild(tdPrev);
 
     const tdHash = document.createElement("td");
+    tdHash.setAttribute("data-label", "Entry Hash");
     const cHash = document.createElement("code");
     cHash.textContent = log.entry_hash.slice(0, 12);
     tdHash.appendChild(cHash);
@@ -475,13 +556,21 @@ function renderCalculator() {
   const opex = 750;
   const netMonth = grossMargin - opex;
   const copMrr = mrr * 4000;
+  const pctBe = Math.min(100, Math.round((grossMargin / opex) * 100));
+
+  els.calcBeFill.style.width = `${pctBe}%`;
+  els.calcBeFill.style.backgroundColor = grossMargin >= opex ? "#135d2b" : "#b84a00";
+  els.calcBeStatus.textContent =
+    grossMargin >= opex
+      ? `Equilibrio superado (${pctBe}% · +$${netMonth} USD/mes)`
+      : `${pctBe}% cubierto (faltan $${opex - grossMargin} USD de margen)`;
 
   els.calcOutput.replaceChildren();
   const items = [
-    ["MRR proyectado (USD)", `$${mrr.toLocaleString("es-CO")} USD (~$${Math.round(copMrr / 1000).toLocaleString("es-CO")}k COP)`],
+    ["MRR proyectado", `$${mrr.toLocaleString("es-CO")} USD (~$${Math.round(copMrr / 1000).toLocaleString("es-CO")}k COP)`],
     ["Ingreso anualizado", `$${annual.toLocaleString("es-CO")} USD`],
     ["Margen bruto (~85%)", `$${grossMargin.toLocaleString("es-CO")} USD / mes`],
-    ["Balance vs. OPEX ($750)", `${netMonth >= 0 ? "+" : ""}$${netMonth.toLocaleString("es-CO")} USD (${totalClients} IPS/consultorios)`],
+    ["Total clientes pagos", `${totalClients} IPS / consultorios`],
   ];
   for (const [label, val] of items) {
     const box = document.createElement("div");
@@ -497,15 +586,33 @@ function renderCalculator() {
   }
 }
 
+function updatePasswordMeter(pw) {
+  const checks = [
+    ["pw-chk-len", pw.length >= 10],
+    ["pw-chk-upper", /[A-Z]/.test(pw) && /[a-z]/.test(pw)],
+    ["pw-chk-num", /\d/.test(pw)],
+    ["pw-chk-sym", /[^A-Za-z0-9]/.test(pw)],
+  ];
+  let score = 0;
+  for (const [id, ok] of checks) {
+    const el = document.getElementById(id);
+    el.classList.toggle("met", ok);
+    if (ok) score += 1;
+  }
+  const fill = document.getElementById("pw-meter-fill");
+  fill.style.width = `${score * 25}%`;
+  fill.style.backgroundColor = score <= 1 ? "#9b1c1c" : score <= 3 ? "#b84a00" : "#135d2b";
+}
+
 function enterSession(user) {
   currentUser = user;
   els.authBox.classList.add("hidden");
   els.workspace.classList.remove("hidden");
-  els.sessionBadge.textContent = `${user.displayName}`;
+  els.sessionBadge.textContent = user.displayName;
   els.sessionBadge.classList.remove("hidden");
   els.btnLogout.classList.remove("hidden");
   els.adminPanel.classList.toggle("hidden", user.role !== "admin");
-  renderSpecialtyOptions();
+  renderSpecialtyChips();
   renderPortalKpis();
   renderSlots();
   renderAppointments();
@@ -520,7 +627,6 @@ function exitSession() {
   els.btnLogout.classList.add("hidden");
 }
 
-/* ---------- Flujos transaccionales ---------- */
 async function handleBookSlot(slotId) {
   clearAlert();
   if (!currentUser) return;
@@ -533,7 +639,6 @@ async function handleBookSlot(slotId) {
     return;
   }
 
-  // Reserva atómica
   slot.status = "BOOKED";
   slot.version += 1;
   const ref = randomRefCode();
@@ -559,10 +664,11 @@ async function handleBookSlot(slotId) {
   saveStore();
 
   els.bookingNote.value = "";
-  showAlert(`Cita médica confirmada exitosamente. Comprobante: ${ref} (${slot.specialty} · ${slot.date} ${slot.start}).`);
+  pushToast(`Cita confirmada: ${ref}`);
   renderPortalKpis();
   renderSlots();
   renderAppointments();
+  openReceiptModal(appt);
 }
 
 async function handleCancelAppointment(apptId) {
@@ -570,6 +676,10 @@ async function handleCancelAppointment(apptId) {
   if (!currentUser) return;
   const appt = store.appointments.find((a) => a.id === apptId);
   if (!appt || appt.status !== "CONFIRMED") return;
+
+  if (!window.confirm(`¿Deseas cancelar la cita ${appt.referenceCode} (${appt.specialty} · ${appt.date} ${appt.start}) y liberar el cupo?`)) {
+    return;
+  }
 
   if (appt.userId !== currentUser.id && currentUser.role !== "admin") {
     await appendAudit(currentUser.username, "APPOINTMENT_CANCEL", `appointment:${apptId}`, "DENIED", "idor_ownership_violation");
@@ -586,7 +696,7 @@ async function handleCancelAppointment(apptId) {
   await appendAudit(currentUser.username, "APPOINTMENT_CANCEL", `appointment:${appt.id}`, "SUCCESS", `slot_released=${appt.slotId};ref=${appt.referenceCode}`);
   saveStore();
 
-  showAlert(`Cita ${appt.referenceCode} cancelada. La franja médica fue liberada automáticamente.`);
+  showAlert(`Cita ${appt.referenceCode} cancelada. El cupo volvió a quedar disponible.`);
   renderPortalKpis();
   renderSlots();
   renderAppointments();
@@ -605,7 +715,7 @@ async function loginWithCredentials(username, password) {
   }
   if (user.failedAttempts >= 5) {
     await appendAudit(user.username, "AUTH_LOGIN", `user:${user.id}`, "DENIED", "account_locked_423");
-    showAlert("Cuenta bloqueada temporalmente (HTTP 423) tras 5 intentos fallidos. Reinicia la demo para desbloquear.", true);
+    showAlert("Cuenta bloqueada temporalmente (HTTP 423) tras 5 intentos fallidos. Usa «Reiniciar demo» para desbloquear.", true);
     return;
   }
   if (user.pwHash !== hash) {
@@ -624,13 +734,27 @@ async function loginWithCredentials(username, password) {
   user.failedAttempts = 0;
   saveStore();
   await appendAudit(user.username, "AUTH_LOGIN", `user:${user.id}`, "SUCCESS", `role=${user.role}`);
-  showAlert(`Sesión iniciada correctamente como ${user.displayName}.`);
+  pushToast(`Bienvenido/a, ${user.displayName}`);
   enterSession(user);
 }
 
-/* ---------- Eventos UI ---------- */
+/* ---------- Listeners ---------- */
 document.querySelectorAll(".nav-tab").forEach((btn) => {
   btn.addEventListener("click", () => switchMainTab(btn.dataset.target));
+});
+
+document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const input = document.getElementById(btn.dataset.togglePw);
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    btn.setAttribute("aria-pressed", String(!showing));
+    btn.textContent = showing ? "Ver" : "Ocultar";
+  });
+});
+
+document.getElementById("reg-password").addEventListener("input", (e) => {
+  updatePasswordMeter(e.target.value);
 });
 
 document.getElementById("subtab-login").addEventListener("click", () => {
@@ -706,7 +830,8 @@ document.getElementById("form-register").addEventListener("submit", async (e) =>
   await appendAudit(uname, "USER_REGISTER", `user:${newUser.id}`, "SUCCESS", `email=${newUser.emailMasked};consent=true`);
   saveStore();
   document.getElementById("form-register").reset();
-  showAlert(`Cuenta creada con correo enmascarado (${newUser.emailMasked}). Bienvenido/a.`);
+  updatePasswordMeter("");
+  pushToast(`Cuenta creada (${newUser.emailMasked})`);
   enterSession(newUser);
 });
 
@@ -715,22 +840,42 @@ els.btnLogout.addEventListener("click", async () => {
     await appendAudit(currentUser.username, "AUTH_LOGOUT", `user:${currentUser.id}`, "SUCCESS", "token_revoked");
   }
   exitSession();
-  showAlert("Sesión cerrada y token revocado correctamente.");
+  pushToast("Sesión cerrada y token revocado.");
 });
 
 document.getElementById("btn-reset-demo").addEventListener("click", async () => {
   cleanAuditBackup = null;
+  selectedSpecialty = "";
   await buildInitialStore();
   exitSession();
   els.raceResultBox.classList.add("hidden");
   els.chainStatusBox.classList.add("hidden");
   renderSecurityView();
-  showAlert("Demostración restaurada a su estado inicial limpio.");
+  pushToast("Demostración restaurada a su estado inicial.");
 });
 
-els.filterSpecialty.addEventListener("change", renderSlots);
+els.slotSearch.addEventListener("input", renderSlots);
 els.filterStatus.addEventListener("change", renderSlots);
 document.getElementById("btn-go-audit").addEventListener("click", () => switchMainTab("view-security"));
+
+document.getElementById("btn-close-modal").addEventListener("click", closeReceiptModal);
+document.getElementById("btn-ok-modal").addEventListener("click", closeReceiptModal);
+els.receiptModal.addEventListener("click", (e) => {
+  if (e.target === els.receiptModal) closeReceiptModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !els.receiptModal.classList.contains("hidden")) {
+    closeReceiptModal();
+  }
+});
+document.getElementById("btn-copy-receipt").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(lastReceiptText);
+    pushToast("Comprobante copiado al portapapeles.");
+  } catch (_err) {
+    pushToast("Copia manual disponible en pantalla.", true);
+  }
+});
 
 document.getElementById("form-create-slot").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -766,12 +911,11 @@ document.getElementById("form-create-slot").addEventListener("submit", async (e)
   document.getElementById("form-create-slot").reset();
   document.getElementById("new-date").value = futureDateISO(2);
   showAlert(`Franja médica publicada: ${specialty} (${date} ${start}-${end}).`);
-  renderSpecialtyOptions();
+  renderSpecialtyChips();
   renderPortalKpis();
   renderSlots();
 });
 
-/* ---------- Simulador de carrera crítica (20 competidores -> 1 franja) ---------- */
 document.getElementById("btn-run-race").addEventListener("click", async () => {
   const slotId = Number(els.raceSlotSelect.value);
   if (!slotId) {
@@ -787,7 +931,6 @@ document.getElementById("btn-run-race").addEventListener("click", async () => {
   let winner = "";
   let winnerRef = "";
 
-  // Bloqueo atómico sobre la franja (análogo a BEGIN IMMEDIATE + índice único parcial)
   const competitors = Array.from({ length: 20 }, (_, i) => `paciente.concurrente_${String(i + 1).padStart(2, "0")}`);
   for (const actor of competitors) {
     if (slot.status === "AVAILABLE") {
@@ -824,10 +967,11 @@ document.getElementById("btn-run-race").addEventListener("click", async () => {
   els.raceResultBox.className = "result-panel ok";
   els.raceResultBox.classList.remove("hidden");
   els.raceResultBox.textContent =
-    `Resultado carrera crítica sobre franja #${slot.id} (${slot.specialty} ${slot.start}): ` +
+    `Carrera crítica sobre franja #${slot.id} (${slot.specialty} ${slot.start}): ` +
     `${booked201} confirmación HTTP 201 (${winner}, código ${winnerRef}) · ` +
-    `${conflict409} conflictos controlados HTTP 409 · 0 sobreasignaciones · ` +
+    `${conflict409} conflictos HTTP 409 · 0 sobreasignaciones · ` +
     `20 eventos encadenados en SHA-256 en ${elapsed} ms.`;
+  pushToast("Carrera crítica L2 completada: 0 sobreasignaciones.");
 
   renderSecurityView();
   if (currentUser) {
@@ -837,14 +981,14 @@ document.getElementById("btn-run-race").addEventListener("click", async () => {
   }
 });
 
-/* ---------- Verificación y simulación de alteración SHA-256 ---------- */
 document.getElementById("btn-verify-chain").addEventListener("click", async () => {
   const res = await verifyAuditChain();
   els.chainStatusBox.classList.remove("hidden");
   els.chainStatusBox.className = `result-panel ${res.valid ? "ok" : "err"}`;
   els.chainStatusBox.textContent = res.valid
     ? `INTEGRIDAD VERIFICADA: ${res.total}/${res.total} registros auditados sin alteraciones. Último hash SHA-256: ${res.latestHash.slice(0, 24)}...`
-    : `ALERTA CRÍTICA DE INTEGRIDAD (TS-09): Alteración detectada exactamente en el registro #${res.brokenAtId}. ${res.reason}`;
+    : `ALERTA DE INTEGRIDAD (TS-09): Alteración detectada en el registro #${res.brokenAtId}. ${res.reason}`;
+  pushToast(res.valid ? "Cadena SHA-256 100% íntegra." : `Alteración detectada en registro #${res.brokenAtId}.`, !res.valid);
 });
 
 document.getElementById("btn-tamper-chain").addEventListener("click", () => {
@@ -852,7 +996,6 @@ document.getElementById("btn-tamper-chain").addEventListener("click", () => {
   if (!cleanAuditBackup) {
     cleanAuditBackup = JSON.stringify(store.auditLogs);
   }
-  // Alteración maliciosa directa del registro #1 sin recalcular hash
   store.auditLogs[0].actor = "atacante.externo";
   store.auditLogs[0].outcome = "DENIED";
   saveStore();
@@ -860,12 +1003,13 @@ document.getElementById("btn-tamper-chain").addEventListener("click", () => {
   els.chainStatusBox.classList.remove("hidden");
   els.chainStatusBox.className = "result-panel err";
   els.chainStatusBox.textContent =
-    "Se simuló una modificación directa no autorizada en el registro #1 de la bitácora. Pulsa ahora «Verificar cadena SHA-256» para comprobar la detección automática.";
+    "Se simuló una modificación no autorizada en el registro #1. Pulsa «Verificar cadena SHA-256» para comprobar la detección automática.";
+  pushToast("Alteración maliciosa simulada en registro #1.", true);
 });
 
 document.getElementById("btn-restore-chain").addEventListener("click", () => {
   if (!cleanAuditBackup) {
-    showAlert("La cadena no tiene una alteración simulada pendiente por restaurar.");
+    pushToast("La cadena ya se encuentra en estado íntegro.");
     return;
   }
   store.auditLogs = JSON.parse(cleanAuditBackup);
@@ -875,16 +1019,16 @@ document.getElementById("btn-restore-chain").addEventListener("click", () => {
   els.chainStatusBox.classList.remove("hidden");
   els.chainStatusBox.className = "result-panel ok";
   els.chainStatusBox.textContent = "Bitácora restaurada al estado íntegro previo a la simulación.";
+  pushToast("Bitácora restaurada correctamente.");
 });
 
 els.calcEsencial.addEventListener("input", renderCalculator);
 els.calcPro.addEventListener("input", renderCalculator);
 
-/* ---------- Inicialización ---------- */
 (async function init() {
   await loadStore();
   document.getElementById("new-date").value = futureDateISO(2);
-  renderSpecialtyOptions();
+  renderSpecialtyChips();
   renderSecurityView();
   renderCalculator();
 })();

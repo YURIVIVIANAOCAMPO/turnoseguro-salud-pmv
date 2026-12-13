@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3954">
   <title>TurnoSeguro Salud — Demo Interactiva PMV (GitHub Pages)</title>
   <meta name="description" content="PMV Nivel Profesional en Ingeniería de Software: asignación segura de citas médicas en IPS y consultorios con control anti-colisión, privacidad Ley 1581 y auditoría criptográfica SHA-256.">
   <link rel="stylesheet" href="./styles.css">
@@ -14,31 +15,42 @@
     <div class="container header-inner">
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">TS+</span>
-        <div>
+        <div class="brand-text">
           <h1 class="brand-title">TurnoSeguro Salud</h1>
-          <p class="brand-subtitle">Demo Interactiva PMV · Asignación Segura de Citas Médicas y Auditoría SHA-256</p>
+          <p class="brand-subtitle">Citas médicas seguras · Control anti-colisión y auditoría SHA-256</p>
         </div>
       </div>
       <div class="header-actions">
         <span id="session-badge" class="session-pill hidden" aria-live="polite"></span>
-        <button id="btn-logout" type="button" class="btn btn-outline hidden">Cerrar sesión</button>
-        <button id="btn-reset-demo" type="button" class="btn btn-ghost-light btn-sm" title="Restaurar datos iniciales de la demostración">Reiniciar demo</button>
+        <button id="btn-logout" type="button" class="btn btn-outline btn-sm hidden">Salir</button>
+        <button id="btn-reset-demo" type="button" class="btn btn-ghost-light btn-sm" title="Restaurar datos iniciales de la demostración">
+          Reiniciar demo
+        </button>
       </div>
     </div>
 
+    <!-- Navegación principal (escritorio superior / móvil barra inferior tipo app) -->
     <nav class="main-nav" aria-label="Secciones principales de la demostración">
       <div class="container nav-tabs" role="tablist" aria-label="Módulos de TurnoSeguro Salud">
         <button id="nav-portal" type="button" role="tab" aria-selected="true" aria-controls="view-portal" class="nav-tab active" data-target="view-portal">
-          1. Portal de Citas (Demo en Vivo)
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zM7 12h5v5H7v-5z"/></svg>
+          <span class="nav-label-full">Portal de Citas</span>
+          <span class="nav-label-short">Citas</span>
         </button>
         <button id="nav-security" type="button" role="tab" aria-selected="false" aria-controls="view-security" class="nav-tab" data-target="view-security">
-          2. Concurrencia y Auditoría SHA-256
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          <span class="nav-label-full">Concurrencia y SHA-256</span>
+          <span class="nav-label-short">Seguridad</span>
         </button>
         <button id="nav-business" type="button" role="tab" aria-selected="false" aria-controls="view-business" class="nav-tab" data-target="view-business">
-          3. Qué es el Proyecto y Negocio Salud
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6h-6z"/></svg>
+          <span class="nav-label-full">Proyecto y Negocio</span>
+          <span class="nav-label-short">Negocio</span>
         </button>
         <button id="nav-evidence" type="button" role="tab" aria-selected="false" aria-controls="view-evidence" class="nav-tab" data-target="view-evidence">
-          4. Evidencias Técnicas PMV
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-8 14H7v-2h4v2zm6-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+          <span class="nav-label-full">Evidencias PMV</span>
+          <span class="nav-label-short">Evidencias</span>
         </button>
       </div>
     </nav>
@@ -46,7 +58,10 @@
 
   <main id="main-content" class="container main-content" tabindex="-1">
     <div class="demo-banner" role="note">
-      <strong>Modo Demo GitHub Pages:</strong> Esta aplicación ejecuta el flujo completo en tu navegador con persistencia local y <strong>hash SHA-256 criptográfico real (Web Crypto API)</strong>. El servidor backend completo (FastAPI + SQLite WAL + 22 pruebas automatizadas) reside en <code>pmv_turnos/</code>.
+      <span class="demo-dot" aria-hidden="true"></span>
+      <div>
+        <strong>Demo en vivo en GitHub Pages:</strong> Flujo completo en tu navegador con <strong>auditoría SHA-256 real (Web Crypto API)</strong>. El backend profesional FastAPI + SQLite WAL + 22 pruebas reside en <code>pmv_turnos/</code>.
+      </div>
     </div>
 
     <div id="global-alert" class="alert hidden" role="status" aria-live="polite"></div>
@@ -56,76 +71,94 @@
     <!-- ================================================================ -->
     <section id="view-portal" role="tabpanel" aria-labelledby="nav-portal" class="tab-panel">
       <!-- Acceso / Registro -->
-      <section id="auth-box" class="card auth-card" aria-labelledby="auth-title">
-        <h2 id="auth-title">Acceso autenticado al portal de citas médicas</h2>
-        <p class="muted">
-          Inicia sesión rápidamente con un rol de demostración o crea una cuenta nueva de paciente aplicando minimización de datos (Ley 1581 de 2012).
-        </p>
+      <section id="auth-box" class="auth-layout" aria-labelledby="auth-title">
+        <div class="card auth-intro-card">
+          <span class="eyebrow">PMV Nivel Profesional · Sector Salud</span>
+          <h2 id="auth-title">Agenda tu cita médica sin colisiones y con respaldo verificable</h2>
+          <p class="muted">
+            Prueba en segundos cómo funciona <strong>TurnoSeguro Salud</strong> eligiendo un rol de demostración o registrando una cuenta nueva con privacidad por diseño (Ley 1581 de 2012).
+          </p>
 
-        <div class="quick-login-bar" aria-label="Accesos rápidos de demostración">
-          <button id="btn-quick-patient" type="button" class="btn btn-primary">
-            Entrar como Paciente Demo
-          </button>
-          <button id="btn-quick-admin" type="button" class="btn btn-teal">
-            Entrar como Administrador IPS
-          </button>
+          <div class="role-cards" aria-label="Accesos rápidos por rol">
+            <button id="btn-quick-patient" type="button" class="role-card role-patient">
+              <span class="role-title">Entrar como Paciente Demo</span>
+              <span class="role-desc">Filtra especialidades, reserva con comprobante <code>TS-SALUD-*</code> y cancela en 1 clic.</span>
+              <span class="role-cta">Ingresar ahora →</span>
+            </button>
+            <button id="btn-quick-admin" type="button" class="role-card role-admin">
+              <span class="role-title">Entrar como Administrador IPS</span>
+              <span class="role-desc">Publica nuevas franjas médicas, supervisa todas las citas y audita la cadena SHA-256.</span>
+              <span class="role-cta">Abrir panel IPS →</span>
+            </button>
+          </div>
         </div>
 
-        <div class="sub-tabs" role="tablist" aria-label="Formulario de acceso">
-          <button id="subtab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login" class="subtab-btn active">Iniciar sesión</button>
-          <button id="subtab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register" class="subtab-btn">Registrar paciente</button>
-        </div>
+        <div class="card auth-form-card">
+          <div class="sub-tabs" role="tablist" aria-label="Acceso manual o registro">
+            <button id="subtab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login" class="subtab-btn active">Iniciar sesión</button>
+            <button id="subtab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register" class="subtab-btn">Crear cuenta</button>
+          </div>
 
-        <div id="panel-login" role="tabpanel" aria-labelledby="subtab-login">
-          <form id="form-login" novalidate>
-            <div class="form-row">
+          <div id="panel-login" role="tabpanel" aria-labelledby="subtab-login">
+            <form id="form-login" novalidate>
               <div class="form-group">
                 <label for="login-username">Usuario</label>
                 <input id="login-username" type="text" autocomplete="username" required placeholder="paciente.demo o admin.ips">
               </div>
               <div class="form-group">
                 <label for="login-password">Contraseña</label>
-                <input id="login-password" type="password" autocomplete="current-password" required placeholder="Ingrese contraseña">
+                <div class="input-with-action">
+                  <input id="login-password" type="password" autocomplete="current-password" required placeholder="Ingrese su contraseña">
+                  <button type="button" class="btn-icon-toggle" data-toggle-pw="login-password" aria-pressed="false" aria-label="Mostrar u ocultar contraseña">Ver</button>
+                </div>
               </div>
+              <button type="submit" class="btn btn-primary btn-block">Ingresar al portal</button>
+            </form>
+            <div class="credentials-hint">
+              <div><strong>Paciente:</strong> <code>paciente.demo</code> / <code>SaludDemo#2026</code></div>
+              <div><strong>Admin IPS:</strong> <code>admin.ips</code> / <code>AdminSalud#2026</code></div>
             </div>
-            <button type="submit" class="btn btn-primary">Ingresar al portal</button>
-          </form>
-          <div class="credentials-hint">
-            <strong>Credenciales demo:</strong> Paciente: <code>paciente.demo</code> / <code>SaludDemo#2026</code> · Administrador IPS: <code>admin.ips</code> / <code>AdminSalud#2026</code>
           </div>
-        </div>
 
-        <div id="panel-register" role="tabpanel" aria-labelledby="subtab-register" class="hidden">
-          <form id="form-register" novalidate>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="reg-username">Usuario</label>
-                <input id="reg-username" type="text" required minlength="4" maxlength="32" placeholder="ej. maria.torres">
+          <div id="panel-register" role="tabpanel" aria-labelledby="subtab-register" class="hidden">
+            <form id="form-register" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-username">Usuario</label>
+                  <input id="reg-username" type="text" required minlength="4" maxlength="32" placeholder="ej. maria.torres">
+                </div>
+                <div class="form-group">
+                  <label for="reg-name">Nombre completo</label>
+                  <input id="reg-name" type="text" required minlength="3" maxlength="80" placeholder="ej. María Torres">
+                </div>
               </div>
-              <div class="form-group">
-                <label for="reg-name">Nombre completo visible</label>
-                <input id="reg-name" type="text" required minlength="3" maxlength="80" placeholder="ej. María Torres">
-              </div>
-            </div>
-            <div class="form-row">
               <div class="form-group">
                 <label for="reg-email">Correo electrónico (se almacena enmascarado)</label>
                 <input id="reg-email" type="email" required placeholder="nombre@correo.com">
               </div>
               <div class="form-group">
                 <label for="reg-password">Contraseña segura</label>
-                <input id="reg-password" type="password" required minlength="10" aria-describedby="reg-pw-hint" placeholder="Mín. 10 caracteres + símbolo">
-                <small id="reg-pw-hint" class="field-hint">Requiere mayúscula, minúscula, número y carácter especial.</small>
+                <div class="input-with-action">
+                  <input id="reg-password" type="password" required minlength="10" aria-describedby="pw-meter-list" placeholder="Mínimo 10 caracteres + símbolo">
+                  <button type="button" class="btn-icon-toggle" data-toggle-pw="reg-password" aria-pressed="false" aria-label="Mostrar u ocultar contraseña">Ver</button>
+                </div>
+                <div class="pw-meter-bar" aria-hidden="true"><div id="pw-meter-fill" class="pw-meter-fill"></div></div>
+                <ul id="pw-meter-list" class="pw-checklist">
+                  <li id="pw-chk-len">Mín. 10 caracteres</li>
+                  <li id="pw-chk-upper">1 mayúscula</li>
+                  <li id="pw-chk-num">1 número</li>
+                  <li id="pw-chk-sym">1 símbolo</li>
+                </ul>
               </div>
-            </div>
-            <div class="form-group checkbox-group">
-              <input id="reg-consent" type="checkbox" required>
-              <label for="reg-consent">
-                Acepto el tratamiento mínimo de datos personales (Ley 1581 de 2012): correo enmascarado, sin almacenamiento de diagnósticos clínicos y bitácora auditable por 90 días.
-              </label>
-            </div>
-            <button type="submit" class="btn btn-primary">Crear cuenta de paciente</button>
-          </form>
+              <div class="form-group checkbox-group">
+                <input id="reg-consent" type="checkbox" required>
+                <label for="reg-consent">
+                  Acepto el tratamiento mínimo de datos (Ley 1581 de 2012): correo enmascarado, sin diagnósticos clínicos y auditoría por 90 días.
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Registrar cuenta de paciente</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -134,19 +167,23 @@
         <div class="metrics-strip" id="portal-kpis" aria-label="Resumen operativo de agenda médica"></div>
 
         <div class="workspace-grid">
-          <!-- Franjas médicas -->
+          <!-- Columna 1: Agenda médica en tarjetas modernas + filtros rápidos -->
           <section class="card" aria-labelledby="slots-title">
             <div class="section-header">
-              <h2 id="slots-title">Agenda médica disponible</h2>
-              <span class="tag-secure">Control ACID anti-colisión</span>
+              <div>
+                <h2 id="slots-title">Agenda médica disponible</h2>
+                <p class="section-sub">Selecciona una especialidad y reserva tu cita en un clic.</p>
+              </div>
+              <span class="tag-secure">Cero colisiones ACID</span>
             </div>
 
-            <div class="filter-grid">
+            <!-- Chips táctiles de filtro rápido -->
+            <div id="specialty-chips" class="chip-bar" role="group" aria-label="Filtrar rápidamente por especialidad"></div>
+
+            <div class="filter-toolbar">
               <div class="form-group">
-                <label for="filter-specialty">Especialidad</label>
-                <select id="filter-specialty">
-                  <option value="">Todas las especialidades</option>
-                </select>
+                <label for="slot-search">Buscar médico, consultorio o especialidad</label>
+                <input id="slot-search" type="search" placeholder="Ej. Odontología, Dra. Laura, Consultorio 101...">
               </div>
               <div class="form-group">
                 <label for="filter-status">Estado</label>
@@ -157,55 +194,34 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="booking-note">Nota administrativa opcional (no ingrese diagnósticos)</label>
-                <input id="booking-note" type="text" maxlength="160" placeholder="Ej. Control preventivo / Toma en ayunas">
+                <label for="booking-note">Nota administrativa opcional (sin diagnósticos)</label>
+                <input id="booking-note" type="text" maxlength="160" placeholder="Ej. Control preventivo / En ayunas">
               </div>
             </div>
 
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Especialidad y profesional</th>
-                    <th scope="col">Fecha</th>
-                    <th scope="col">Horario</th>
-                    <th scope="col">Consultorio</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="slots-tbody"></tbody>
-              </table>
-            </div>
+            <div id="slots-grid" class="slots-card-grid" aria-live="polite"></div>
           </section>
 
-          <!-- Mis citas -->
-          <section class="card" aria-labelledby="appts-title">
+          <!-- Columna 2: Mis citas -->
+          <section class="card sticky-panel" aria-labelledby="appts-title">
             <div class="section-header">
-              <h2 id="appts-title">Mis citas médicas</h2>
-              <span id="appts-scope-badge" class="muted-pill">Solo titular (anti-IDOR)</span>
+              <div>
+                <h2 id="appts-title">Mis citas médicas</h2>
+                <p id="appts-scope-badge" class="section-sub">Solo titular (protección anti-IDOR)</p>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Código</th>
-                    <th scope="col">Cita médica</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="appts-tbody"></tbody>
-              </table>
-            </div>
+            <div id="appts-list" class="appts-stack" aria-live="polite"></div>
           </section>
         </div>
 
         <!-- Panel exclusivo Administrador IPS -->
         <section id="admin-ips-panel" class="card admin-card hidden" aria-labelledby="admin-ips-title">
           <div class="section-header">
-            <h2 id="admin-ips-title">Panel de Administración IPS (RBAC) — Publicar nueva franja médica</h2>
-            <button id="btn-go-audit" type="button" class="btn btn-teal btn-sm">Ir a Auditoría SHA-256</button>
+            <div>
+              <h2 id="admin-ips-title">Panel de Administración IPS (RBAC)</h2>
+              <p class="section-sub">Publica nuevas franjas médicas con registro inmediato en auditoría SHA-256.</p>
+            </div>
+            <button id="btn-go-audit" type="button" class="btn btn-teal btn-sm">Ir a Auditoría SHA-256 →</button>
           </div>
           <form id="form-create-slot" class="admin-slot-form" novalidate>
             <div class="form-group">
@@ -239,7 +255,7 @@
               <input id="new-room" type="text" required placeholder="Ej. Consultorio 105">
             </div>
             <div class="form-group align-end">
-              <button type="submit" class="btn btn-primary">Publicar franja</button>
+              <button type="submit" class="btn btn-primary btn-block">Publicar franja</button>
             </div>
           </form>
         </section>
@@ -250,29 +266,36 @@
     <!-- VISTA 2: CONCURRENCIA ANTI-COLISIÓN Y AUDITORÍA SHA-256 REAL     -->
     <!-- ================================================================ -->
     <section id="view-security" role="tabpanel" aria-labelledby="nav-security" class="tab-panel hidden">
+      <div class="steps-guide" aria-label="Guía rápida de prueba de seguridad">
+        <div class="step-chip"><span>1</span> Dispara 20 reservas simultáneas</div>
+        <div class="step-chip"><span>2</span> Verifica cadena SHA-256 íntegra</div>
+        <div class="step-chip"><span>3</span> Simula alteración maliciosa</div>
+        <div class="step-chip"><span>4</span> Comprueba detección inmediata</div>
+      </div>
+
       <div class="two-col">
         <section class="card" aria-labelledby="race-title">
           <h2 id="race-title">Simulador de carrera crítica anti-colisión (L2)</h2>
           <p class="muted">
-            Simula <strong>20 pacientes intentando reservar al mismo milisegundo exactamente la misma franja médica</strong>. El control atómico garantiza <strong>1 confirmación (HTTP 201)</strong>, <strong>19 conflictos controlados (HTTP 409)</strong> y <strong>0 sobreasignaciones</strong>.
+            Simula <strong>20 pacientes intentando reservar al mismo instante la misma franja médica</strong>. El control atómico garantiza <strong>1 confirmación (HTTP 201)</strong>, <strong>19 conflictos (HTTP 409)</strong> y <strong>0 sobreasignaciones</strong>.
           </p>
           <div class="form-group">
-            <label for="race-slot-select">Selecciona una franja disponible para la prueba</label>
+            <label for="race-slot-select">Franja disponible para la prueba</label>
             <select id="race-slot-select"></select>
           </div>
-          <button id="btn-run-race" type="button" class="btn btn-primary">Disparar 20 solicitudes simultáneas</button>
+          <button id="btn-run-race" type="button" class="btn btn-primary btn-block-mobile">Disparar 20 solicitudes simultáneas</button>
           <div id="race-result-box" class="result-panel hidden" aria-live="polite"></div>
         </section>
 
         <section class="card" aria-labelledby="integrity-title">
-          <h2 id="integrity-title">Verificación criptográfica SHA-256 (Web Crypto API)</h2>
+          <h2 id="integrity-title">Auditoría criptográfica SHA-256 (Web Crypto API)</h2>
           <p class="muted">
-            Cada registro de auditoría se encadena con el hash del registro anterior (<code>entry_hash = SHA-256(datos | prev_hash)</code>). Puedes verificar la cadena completa o simular una manipulación maliciosa (caso <code>TS-09</code>) para comprobar su detección inmediata.
+            Cada registro se encadena mediante <code>SHA-256(datos | prev_hash)</code>. Verifica la integridad real en tu navegador o simula un ataque de manipulación directa (<code>TS-09</code>).
           </p>
           <div class="btn-group">
             <button id="btn-verify-chain" type="button" class="btn btn-primary">Verificar cadena SHA-256</button>
-            <button id="btn-tamper-chain" type="button" class="btn btn-danger">Simular alteración maliciosa</button>
-            <button id="btn-restore-chain" type="button" class="btn btn-secondary">Restaurar cadena íntegra</button>
+            <button id="btn-tamper-chain" type="button" class="btn btn-danger">Simular alteración</button>
+            <button id="btn-restore-chain" type="button" class="btn btn-secondary">Restaurar íntegra</button>
           </div>
           <div id="chain-status-box" class="result-panel hidden" aria-live="polite"></div>
         </section>
@@ -284,7 +307,7 @@
           <span id="audit-count-pill" class="muted-pill">0 eventos</span>
         </div>
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="data-table responsive-table">
             <thead>
               <tr>
                 <th scope="col">ID</th>
@@ -294,7 +317,7 @@
                 <th scope="col">Recurso</th>
                 <th scope="col">Resultado</th>
                 <th scope="col">Prev Hash</th>
-                <th scope="col">Entry Hash (SHA-256)</th>
+                <th scope="col">Entry Hash</th>
               </tr>
             </thead>
             <tbody id="audit-tbody"></tbody>
@@ -308,9 +331,10 @@
     <!-- ================================================================ -->
     <section id="view-business" role="tabpanel" aria-labelledby="nav-business" class="tab-panel hidden">
       <section class="card hero-biz" aria-labelledby="biz-title">
-        <h2 id="biz-title">¿Qué es TurnoSeguro Salud y cuál es su modelo de negocio?</h2>
+        <span class="eyebrow">Modelo SaaS B2B · Sector Salud</span>
+        <h2 id="biz-title">¿Qué es TurnoSeguro Salud y cómo genera valor sostenible?</h2>
         <p>
-          <strong>TurnoSeguro Salud</strong> es una plataforma SaaS B2B diseñada para <strong>IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos</strong> que hoy gestionan sus citas con WhatsApp o Excel y sufren sobreasignaciones, ausentismo (<em>no-show</em>), falta de trazabilidad ante quejas y riesgo legal frente a la <strong>Ley 1581 de 2012</strong>.
+          <strong>TurnoSeguro Salud</strong> es una plataforma SaaS diseñada para <strong>IPS ambulatorias pequeñas y medianas, consultorios médicos/odontológicos y laboratorios clínicos</strong> que hoy gestionan sus citas con WhatsApp o Excel y enfrentan sobreasignaciones, ausentismo (<em>no-show</em>), quejas sin respaldo y riesgo legal frente a la <strong>Ley 1581 de 2012</strong>.
         </p>
         <div class="pillars-grid">
           <div class="pillar">
@@ -323,18 +347,18 @@
           </div>
           <div class="pillar">
             <h3>Auditoría SHA-256</h3>
-            <p>Respaldo criptográfico verificable de cada reserva o cancelación ante auditorías o PQRSD.</p>
+            <p>Evidencia criptográfica verificable de cada reserva o cancelación ante auditorías o PQRSD.</p>
           </div>
           <div class="pillar">
             <h3>Accesible WCAG 2.1 AA</h3>
-            <p>Alto contraste, navegación por teclado y lenguaje claro pensado también para adultos mayores.</p>
+            <p>Alto contraste, navegación por teclado y diseño pensado también para adultos mayores.</p>
           </div>
         </div>
       </section>
 
       <div class="two-col">
         <section class="card" aria-labelledby="pricing-title">
-          <h2 id="pricing-title">Planes SaaS propuestos (Sector Salud — Proyección)</h2>
+          <h2 id="pricing-title">Planes SaaS Salud (Proyección comercial)</h2>
           <div class="pricing-grid">
             <article class="price-card">
               <h3>Consultorio Piloto</h3>
@@ -347,13 +371,14 @@
               </ul>
             </article>
             <article class="price-card featured">
+              <span class="badge-popular">Más recomendado</span>
               <h3>Clínica Esencial</h3>
               <p class="price-tag">$49 <span>USD/mes (~$196k COP)</span></p>
               <ul>
                 <li>1 sede · hasta 5 especialidades</li>
                 <li>Hasta 2.500 citas/mes · 5 auxiliares</li>
-                <li>Auditoría 90 días + exportación CSV/JSON</li>
-                <li>Recordatorios correo opt-in (v1.1)</li>
+                <li>Auditoría 90 días + CSV/JSON</li>
+                <li>Recordatorios opt-in (v1.1)</li>
               </ul>
             </article>
             <article class="price-card">
@@ -361,8 +386,8 @@
               <p class="price-tag">$149 <span>USD/mes (~$596k COP)</span></p>
               <ul>
                 <li>Hasta 5 sedes · citas ilimitadas</li>
-                <li>Retención 365 días + anclaje WORM</li>
-                <li>PostgreSQL + Redis dedicados (v2.0)</li>
+                <li>Retención 365 d + anclaje WORM</li>
+                <li>PostgreSQL + Redis dedicados</li>
                 <li>Soporte prioritario con SLA</li>
               </ul>
             </article>
@@ -370,17 +395,24 @@
         </section>
 
         <section class="card" aria-labelledby="calc-title">
-          <h2 id="calc-title">Simulador de viabilidad y punto de equilibrio</h2>
+          <h2 id="calc-title">Calculadora de viabilidad y punto de equilibrio</h2>
           <p class="muted">
-            Ajusta el número proyectado de clientes pagos (escenario Base año 1: 14 Clínica Esencial + 4 IPS Pro = equilibrio en 12 clientes / OPEX $750 USD/mes). <em>Estimación sujeta a validación comercial.</em>
+            Desliza los controles para simular el MRR frente al OPEX comercial estimado (<strong>$750 USD/mes</strong> · equilibrio en ~12 clientes). <em>Proyección sujeta a validación comercial.</em>
           </p>
           <div class="form-group">
-            <label for="calc-esencial">Clientes Plan Clínica Esencial ($49 USD): <strong id="calc-esencial-val">14</strong></label>
+            <label for="calc-esencial">Clientes Clínica Esencial ($49 USD): <strong id="calc-esencial-val">14</strong></label>
             <input id="calc-esencial" type="range" min="0" max="40" value="14">
           </div>
           <div class="form-group">
-            <label for="calc-pro">Clientes Plan IPS Pro ($149 USD): <strong id="calc-pro-val">4</strong></label>
+            <label for="calc-pro">Clientes IPS Multi-Sede Pro ($149 USD): <strong id="calc-pro-val">4</strong></label>
             <input id="calc-pro" type="range" min="0" max="20" value="4">
+          </div>
+          <div class="breakeven-wrap">
+            <div class="breakeven-head">
+              <span>Progreso hacia punto de equilibrio (OPEX $750)</span>
+              <strong id="calc-be-status">100%</strong>
+            </div>
+            <div class="breakeven-track"><div id="calc-be-fill" class="breakeven-fill"></div></div>
           </div>
           <div id="calc-output" class="calc-grid" aria-live="polite"></div>
         </section>
@@ -389,7 +421,7 @@
       <section class="card" aria-labelledby="roadmap-title">
         <h2 id="roadmap-title">Plan de avances a 90 días (Producto + Negocio Salud)</h2>
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="data-table responsive-table">
             <thead>
               <tr>
                 <th scope="col">Horizonte</th>
@@ -400,22 +432,22 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Mes 1 (Días 1–30)</strong></td>
-                <td>Demo en GitHub Pages + piloto UX Fase B (8–12 pacientes/auxiliares) + despliegue Docker/HTTPS (v1.1).</td>
-                <td>10 entrevistas de descubrimiento a directores de IPS y consultorios; reclutar 2–3 sedes piloto.</td>
-                <td>SUS ≥ 75 y ≥ 2 acuerdos de piloto firmados.</td>
+                <td data-label="Horizonte"><strong>Mes 1 (Días 1–30)</strong></td>
+                <td data-label="Avances técnicos">Demo en GitHub Pages + piloto UX Fase B (8–12 pacientes/auxiliares) + Docker/HTTPS (v1.1).</td>
+                <td data-label="Avances comerciales">10 entrevistas a directores de IPS y consultorios; reclutar 2–3 sedes piloto.</td>
+                <td data-label="Criterio">SUS ≥ 75 y ≥ 2 acuerdos de piloto.</td>
               </tr>
               <tr>
-                <td><strong>Mes 2 (Días 31–60)</strong></td>
-                <td>Exportación firmada de auditoría, purga a 90 días y recordatorios correo opt-in anti no-show.</td>
-                <td>Operación de 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo, colisiones y NPS.</td>
-                <td>0 colisiones en campo y NPS operativo ≥ +40.</td>
+                <td data-label="Horizonte"><strong>Mes 2 (Días 31–60)</strong></td>
+                <td data-label="Avances técnicos">Exportación firmada de auditoría, purga 90 d y recordatorios opt-in anti no-show.</td>
+                <td data-label="Avances comerciales">Operación de 2–3 pilotos gratuitos de 30 días midiendo ahorro operativo y NPS.</td>
+                <td data-label="Criterio">0 colisiones en campo y NPS ≥ +40.</td>
               </tr>
               <tr>
-                <td><strong>Mes 3 (Días 61–90)</strong></td>
-                <td>Migración PostgreSQL + Redis multi-tenant (v2.0) solo tras validar tracción real.</td>
-                <td>Conversión piloto → suscripción o carta de intención (LOI) + DPA Ley 1581.</td>
-                <td>Conversión ≥ 50 % (decisión Go/No-Go a v2.0).</td>
+                <td data-label="Horizonte"><strong>Mes 3 (Días 61–90)</strong></td>
+                <td data-label="Avances técnicos">Migración PostgreSQL + Redis multi-tenant (v2.0) solo si se valida tracción real.</td>
+                <td data-label="Avances comerciales">Conversión piloto → suscripción o carta de intención (LOI) + DPA Ley 1581.</td>
+                <td data-label="Criterio">Conversión ≥ 50 % (Go/No-Go v2.0).</td>
               </tr>
             </tbody>
           </table>
@@ -428,9 +460,9 @@
     <!-- ================================================================ -->
     <section id="view-evidence" role="tabpanel" aria-labelledby="nav-evidence" class="tab-panel hidden">
       <section class="card" aria-labelledby="ev-title">
-        <h2 id="ev-title">Resultados técnicos reales verificados en el backend PMV (FastAPI + SQLite WAL)</h2>
+        <h2 id="ev-title">Resultados técnicos reales verificados en el backend PMV</h2>
         <p class="muted">
-          Mediciones obtenidas el 13 de diciembre de 2026 (UTC) ejecutando la batería real en <code>pmv_turnos/tests/</code> sobre servidor Uvicorn en vivo. La evaluación con usuarios humanos (Fase B) se mantiene declarada como pendiente de campo sin fabricación de datos.
+          Mediciones obtenidas el 13 de diciembre de 2026 (UTC) ejecutando la suite real en <code>pmv_turnos/tests/</code> sobre servidor Uvicorn en vivo. La evaluación con usuarios humanos (Fase B) se mantiene declarada como pendiente de campo.
         </p>
 
         <div class="metrics-strip">
@@ -443,7 +475,7 @@
         </div>
 
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="data-table responsive-table">
             <thead>
               <tr>
                 <th scope="col">Dimensión verificada</th>
@@ -454,40 +486,40 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Pruebas funcionales (TF-01..TF-08)</strong></td>
-                <td>100 % aprobadas</td>
-                <td>8/8 aprobadas (registro, consentimiento, reserva atómica, cancelación, métricas)</td>
-                <td><span class="pill pill-ok">Cumplido</span></td>
+                <td data-label="Dimensión"><strong>Pruebas funcionales (TF-01..TF-08)</strong></td>
+                <td data-label="Meta">100 % aprobadas</td>
+                <td data-label="Resultado">8/8 aprobadas (registro, consentimiento, reserva atómica, cancelación, métricas)</td>
+                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
               </tr>
               <tr>
-                <td><strong>Seguridad OWASP y auditoría (TS-01..TS-11)</strong></td>
-                <td>100 % aprobadas</td>
-                <td>11/11 aprobadas (scrypt, bloqueo 423, RBAC, anti-IDOR, anti-CSRF, SQLi, rate limit, detección manipulación SHA-256)</td>
-                <td><span class="pill pill-ok">Cumplido</span></td>
+                <td data-label="Dimensión"><strong>Seguridad OWASP y auditoría (TS-01..TS-11)</strong></td>
+                <td data-label="Meta">100 % aprobadas</td>
+                <td data-label="Resultado">11/11 aprobadas (scrypt, bloqueo 423, RBAC, anti-IDOR, anti-CSRF, SQLi, rate limit, detección SHA-256)</td>
+                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
               </tr>
               <tr>
-                <td><strong>Accesibilidad WCAG 2.1 AA / CSP (TA-01..TA-03)</strong></td>
-                <td>100 % aprobadas</td>
-                <td>3/3 aprobadas (landmarks, labels, aria-live, 0 scripts inline, 0 innerHTML)</td>
-                <td><span class="pill pill-ok">Cumplido</span></td>
+                <td data-label="Dimensión"><strong>Accesibilidad WCAG 2.1 AA / CSP (TA-01..TA-03)</strong></td>
+                <td data-label="Meta">100 % aprobadas</td>
+                <td data-label="Resultado">3/3 aprobadas (landmarks, labels, aria-live, 0 scripts inline, 0 DOM-XSS)</td>
+                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
               </tr>
               <tr>
-                <td><strong>Carga mixta L1 (25 usuarios, 250 req)</strong></td>
-                <td>p95 &lt; 500 ms · 0 % 5xx</td>
-                <td>158,6 req/s · p50 = 136,12 ms · p95 = 264,55 ms · p99 = 302,15 ms · 0 errores 5xx</td>
-                <td><span class="pill pill-ok">Cumplido</span></td>
+                <td data-label="Dimensión"><strong>Carga mixta L1 (25 usuarios, 250 req)</strong></td>
+                <td data-label="Meta">p95 &lt; 500 ms · 0 % 5xx</td>
+                <td data-label="Resultado">158,6 req/s · p50 = 136,12 ms · p95 = 264,55 ms · p99 = 302,15 ms · 0 errores 5xx</td>
+                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
               </tr>
               <tr>
-                <td><strong>Carrera crítica L2 (5 rondas × 20 competidores)</strong></td>
-                <td>5 confirmadas · 0 colisiones</td>
-                <td>5 HTTP 201 · 95 HTTP 409 · 0 errores · 0 sobreasignaciones · p95 = 226,33 ms</td>
-                <td><span class="pill pill-ok">Cumplido</span></td>
+                <td data-label="Dimensión"><strong>Carrera crítica L2 (5 rondas × 20 competidores)</strong></td>
+                <td data-label="Meta">5 confirmadas · 0 colisiones</td>
+                <td data-label="Resultado">5 HTTP 201 · 95 HTTP 409 · 0 errores · 0 sobreasignaciones · p95 = 226,33 ms</td>
+                <td data-label="Estado"><span class="pill pill-ok">Cumplido</span></td>
               </tr>
               <tr>
-                <td><strong>Piloto humano Fase B (SUS y éxito sin apoyo)</strong></td>
-                <td>≥ 85 % éxito · SUS ≥ 75</td>
-                <td>Protocolo y consentimiento listos en <code>Anexo C</code> (pendiente de ejecución en campo)</td>
-                <td><span class="pill pill-warn">Pendiente campo</span></td>
+                <td data-label="Dimensión"><strong>Piloto humano Fase B (SUS y éxito sin apoyo)</strong></td>
+                <td data-label="Meta">≥ 85 % éxito · SUS ≥ 75</td>
+                <td data-label="Resultado">Protocolo y consentimiento listos en <code>Anexo C</code> (pendiente de ejecución en campo)</td>
+                <td data-label="Estado"><span class="pill pill-warn">Pendiente campo</span></td>
               </tr>
             </tbody>
           </table>
@@ -496,9 +528,30 @@
     </section>
   </main>
 
+  <!-- Modal accesible de comprobante de cita -->
+  <div id="receipt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="pill pill-ok">Cita confirmada</span>
+        <button id="btn-close-modal" type="button" class="btn-modal-close" aria-label="Cerrar comprobante">×</button>
+      </div>
+      <h2 id="receipt-title">Comprobante de cita médica</h2>
+      <div id="receipt-code-box" class="receipt-code"></div>
+      <dl id="receipt-details" class="receipt-details"></dl>
+      <p class="receipt-note">Evento encadenado criptográficamente en la bitácora SHA-256.</p>
+      <div class="modal-actions">
+        <button id="btn-copy-receipt" type="button" class="btn btn-teal">Copiar comprobante</button>
+        <button id="btn-ok-modal" type="button" class="btn btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor flotante de notificaciones Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
   <footer class="site-footer" role="contentinfo">
     <div class="container">
-      <p>TurnoSeguro Salud PMV v1.0 · Opción de Grado Ingeniería de Software (Nivel Profesional) · Privacidad por diseño (Ley 1581), Seguridad OWASP y Accesibilidad WCAG 2.1 AA.</p>
+      <p>TurnoSeguro Salud PMV v1.0 · Ingeniería de Software (Nivel Profesional) · Privacidad Ley 1581, Seguridad OWASP y Accesibilidad WCAG 2.1 AA.</p>
     </div>
   </footer>
 
